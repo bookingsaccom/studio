@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Coffee, Wifi, WifiOff } from 'lucide-react';
+import { Coffee, Settings, Wifi, WifiOff } from 'lucide-react';
+import Link from 'next/link';
+import { Button } from './ui/button';
 
 export default function Header() {
   const [isOnline, setIsOnline] = useState(true);
@@ -30,18 +32,26 @@ export default function Header() {
         <Coffee className="h-7 w-7 text-primary" />
         <h1 className="text-2xl font-bold tracking-tight text-foreground">OrderFlow</h1>
       </div>
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        {isOnline ? (
-          <>
-            <Wifi className="h-4 w-4 text-green-500" />
-            <span>Online</span>
-          </>
-        ) : (
-          <>
-            <WifiOff className="h-4 w-4 text-destructive" />
-            <span className="text-destructive">Offline</span>
-          </>
-        )}
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            {isOnline ? (
+            <>
+                <Wifi className="h-4 w-4 text-green-500" />
+                <span>Online</span>
+            </>
+            ) : (
+            <>
+                <WifiOff className="h-4 w-4 text-destructive" />
+                <span className="text-destructive">Offline</span>
+            </>
+            )}
+        </div>
+        <Button asChild variant="outline" size="sm">
+            <Link href="/admin">
+                <Settings className="mr-2 h-4 w-4" />
+                Admin
+            </Link>
+        </Button>
       </div>
     </header>
   );
