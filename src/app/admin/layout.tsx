@@ -19,6 +19,7 @@ import {
   SidebarMenuButton,
   SidebarFooter,
   SidebarInset,
+  SidebarHeader,
 } from '@/components/ui/sidebar';
 
 import AdminHeader from '@/components/AdminHeader';
@@ -43,6 +44,7 @@ export default function AdminLayout({
         <AdminHeader />
         <div className="flex flex-1 overflow-hidden">
           <Sidebar>
+            <SidebarHeader className="h-16" />
             <SidebarContent>
               <SidebarMenu>
                 {menuItems.map((item) => (

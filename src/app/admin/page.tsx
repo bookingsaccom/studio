@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart, ClipboardList, Settings, ArrowUpRight } from 'lucide-react';
+import { BarChart, ClipboardList, Wrench, ArrowUpRight } from 'lucide-react';
 
 export default function AdminDashboard() {
   const quickLinks = [
@@ -29,7 +29,7 @@ export default function AdminDashboard() {
       title: 'App Settings',
       description: 'Configure application settings.',
       href: '/admin/settings',
-      icon: Settings,
+      icon: Wrench,
     },
   ];
 

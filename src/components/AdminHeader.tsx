@@ -1,8 +1,9 @@
 'use client';
 
-import { Coffee, Settings } from 'lucide-react';
+import { Coffee, Settings, Home } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import Link from 'next/link';
+import { Button } from './ui/button';
 
 export default function AdminHeader() {
   return (
@@ -15,10 +16,17 @@ export default function AdminHeader() {
                 <span className="text-sm bg-primary/10 text-primary px-2 py-1 rounded-md font-medium">Admin</span>
             </div>
         </div>
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Link href="/admin/settings">
-            <Settings className="h-5 w-5" />
-        </Link>
+      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+        <Button asChild variant="ghost" size="icon" className="h-8 w-8">
+            <Link href="/" aria-label="Back to Point of Sale">
+                <Home className="h-5 w-5" />
+            </Link>
+        </Button>
+        <Button asChild variant="ghost" size="icon" className="h-8 w-8">
+            <Link href="/admin/settings" aria-label="Settings">
+                <Settings className="h-5 w-5" />
+            </Link>
+        </Button>
       </div>
     </header>
   );
