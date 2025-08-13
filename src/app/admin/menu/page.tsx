@@ -20,18 +20,37 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Image from 'next/image';
+import MenuItemForm from '@/components/MenuItemForm';
 
 export default function MenuManagementPage() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>(initialMenuItems);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
-  const handleEdit = (id: string) => {
-    // Placeholder for edit functionality
-    console.log('Edit item:', id);
+  const handleAddNew = () => {
+    setEditingItem(null);
+    setIsFormOpen(true);
+  };
+
+  const handleEdit = (item: MenuItem) => {
+    setEditingItem(item);
+    setIsFormOpen(true);
   };
 
   const handleDelete = (id: string) => {
-    // Placeholder for delete functionality
     setMenuItems((prev) => prev.filter((item) => item.id !== id));
+  };
+  
+  const handleSave = (itemData: MenuItem) => {
+    if (editingItem) {
+      // Update existing item
+      setMenuItems(menuItems.map(item => item.id === itemData.id ? itemData : item));
+    } else {
+      // Add new item
+      setMenuItems([...menuItems, { ...itemData, id: `new-item-${Date.now()}` }]);
+    }
+    setIsFormOpen(false);
+    setEditingItem(null);
   };
 
   return (
@@ -41,7 +60,7 @@ export default function MenuManagementPage() {
             <h1 className="text-3xl font-bold tracking-tight">Menu Management</h1>
             <p className="text-muted-foreground">Manage your restaurant's menu items.</p>
         </div>
-        <Button>
+        <Button onClick={handleAddNew}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Add New Item
         </Button>
@@ -84,7 +103,7 @@ export default function MenuManagementPage() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleEdit(item.id)}>
+                      <DropdownMenuItem onClick={() => handleEdit(item)}>
                         Edit
                       </DropdownMenuItem>
                       <DropdownMenuItem
@@ -101,6 +120,13 @@ export default function MenuManagementPage() {
           </TableBody>
         </Table>
       </div>
+      {isFormOpen && (
+        <MenuItemForm
+            item={editingItem}
+            onSave={handleSave}
+            onOpenChange={setIsFormOpen}
+        />
+      )}
     </div>
   );
 }
