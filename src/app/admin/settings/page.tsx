@@ -43,7 +43,7 @@ export default function SettingsPage() {
               <Label htmlFor="restaurant-name">Restaurant Name</Label>
               <Input
                 id="restaurant-name"
-                defaultValue="OrderFlow Cafe"
+                defaultValue="Vendetta POS"
               />
             </div>
             <div className="space-y-2">

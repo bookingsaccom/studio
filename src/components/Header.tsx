@@ -30,7 +30,7 @@ export default function Header() {
     <header className="flex items-center justify-between p-4 border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-10">
       <div className="flex items-center gap-2">
         <Coffee className="h-7 w-7 text-primary" />
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">OrderFlow</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Vendetta POS</h1>
       </div>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">

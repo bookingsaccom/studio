@@ -11,7 +11,7 @@ export default function AdminHeader() {
             <SidebarTrigger />
             <div className="flex items-center gap-2">
                 <Coffee className="h-7 w-7 text-primary" />
-                <h1 className="text-2xl font-bold tracking-tight text-foreground">OrderFlow</h1>
+                <h1 className="text-2xl font-bold tracking-tight text-foreground">Vendetta POS</h1>
                 <span className="text-sm bg-primary/10 text-primary px-2 py-1 rounded-md font-medium">Admin</span>
             </div>
         </div>
