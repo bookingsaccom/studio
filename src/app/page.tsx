@@ -168,10 +168,6 @@ export default function Home() {
     const itemToAdd = allMenuItems.find(item => item.name === suggestionName);
     if (itemToAdd) {
       handleAddItem(itemToAdd);
-      toast({
-          title: "Added to Order",
-          description: `${suggestionName} has been added to your order.`,
-      })
     }
   };
 
