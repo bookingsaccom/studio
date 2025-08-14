@@ -4,6 +4,12 @@ export interface Modification {
   price: number;
 }
 
+export interface ModifierGroup {
+  id: string;
+  name: string;
+  options: Modification[];
+}
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -12,7 +18,8 @@ export interface MenuItem {
   imageUrl: string;
   imageHint: string;
   category: 'Coffee & Tea' | 'Bakery' | 'Sandwiches & Salads' | 'Specials';
-  availableMods: Modification[];
+  availableMods: Modification[]; // Will be derived from modifier groups at runtime
+  modifierGroupIds?: string[];
 }
 
 export interface OrderItem extends MenuItem {

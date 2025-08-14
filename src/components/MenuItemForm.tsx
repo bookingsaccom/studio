@@ -3,7 +3,9 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import type { MenuItem, Modification } from '@/lib/types';
+import type { MenuItem, ModifierGroup } from '@/lib/types';
+import { getModifierGroups } from '@/lib/modifiers';
+import React from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -26,6 +28,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -33,7 +37,7 @@ const formSchema = z.object({
   price: z.coerce.number().min(0, 'Price must be a positive number'),
   category: z.enum(['Coffee & Tea', 'Bakery', 'Sandwiches & Salads', 'Specials']),
   imageUrl: z.string().url('Must be a valid URL').min(1, 'Image URL is required'),
-  availableMods: z.string().optional(),
+  modifierGroupIds: z.array(z.string()).optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -44,23 +48,14 @@ interface MenuItemFormProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
-const parseMods = (modsString: string | undefined): Modification[] => {
-    if (!modsString) return [];
-    return modsString.split(',').map((mod, index) => {
-        const [name, price] = mod.split(':');
-        return {
-            id: `mod-${name.trim().replace(/\s+/g, '-')}-${index}`,
-            name: name.trim(),
-            price: parseFloat(price) || 0,
-        };
-    }).filter(mod => mod.name);
-};
-
-const formatMods = (mods: Modification[]): string => {
-    return mods.map(mod => `${mod.name}:${mod.price}`).join(', ');
-};
 
 export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFormProps) {
+  const [modifierGroups, setModifierGroups] = React.useState<ModifierGroup[]>([]);
+
+  React.useEffect(() => {
+    setModifierGroups(getModifierGroups());
+  }, []);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -69,18 +64,18 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
       price: item?.price || 0,
       category: item?.category || 'Coffee & Tea',
       imageUrl: item?.imageUrl || 'https://placehold.co/600x400.png',
-      availableMods: item ? formatMods(item.availableMods) : '',
+      modifierGroupIds: item?.modifierGroupIds || [],
     },
   });
 
   const onSubmit = (values: FormValues) => {
-    const mods = parseMods(values.availableMods);
     const fullItem: MenuItem = {
-      ...(item || { id: '', availableMods: [] }), // ensure imageHint is not in form
+      id: item?.id || '', // Keep existing id or it'll be generated on parent
       ...values,
       description: values.description || '', // Ensure description is a string
-      availableMods: mods,
+      availableMods: [], // This is now derived from modifierGroups
       imageHint: item?.imageHint || values.name.toLowerCase().split(' ').slice(0,2).join(' '),
+      modifierGroupIds: values.modifierGroupIds || [],
     };
     onSave(fullItem);
   };
@@ -94,7 +89,7 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
             {item ? 'Update the details of this menu item.' : 'Fill out the form to add a new item to the menu.'}
           </SheetDescription>
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto pr-4">
             <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-1" id="menu-item-form">
                 <FormField
@@ -160,18 +155,53 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
                 )}
                 />
                 <FormField
-                    control={form.control}
-                    name="availableMods"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Available Modifications</FormLabel>
-                        <FormControl>
-                            <Textarea {...field} placeholder="e.g. Extra Shot:1.00, Oat Milk:0.75" />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
+                  control={form.control}
+                  name="modifierGroupIds"
+                  render={() => (
+                    <FormItem>
+                      <div className="mb-4">
+                        <FormLabel className="text-base">Modifier Groups</FormLabel>
+                      </div>
+                      <div className="space-y-2">
+                      {modifierGroups.map((group) => (
+                        <FormField
+                          key={group.id}
+                          control={form.control}
+                          name="modifierGroupIds"
+                          render={({ field }) => {
+                            return (
+                              <FormItem
+                                key={group.id}
+                                className="flex flex-row items-start space-x-3 space-y-0"
+                              >
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(group.id)}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([...(field.value || []), group.id])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                              (value) => value !== group.id
+                                            )
+                                          )
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                  {group.name}
+                                </FormLabel>
+                              </FormItem>
+                            )
+                          }}
+                        />
+                      ))}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 <FormField
                 control={form.control}
                 name="imageUrl"

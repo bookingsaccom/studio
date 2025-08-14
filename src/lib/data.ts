@@ -1,4 +1,5 @@
 import type { MenuItem } from './types';
+import { getModifierGroups } from './modifiers';
 
 let menuItems: MenuItem[] = [
   {
@@ -9,10 +10,8 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'espresso shot',
     category: 'Coffee & Tea',
-    availableMods: [
-      { id: 'mod-shot-1', name: 'Extra Shot', price: 1.00 },
-      { id: 'mod-milk-1', name: 'Steamed Milk', price: 0.50 },
-    ],
+    modifierGroupIds: ['mod-group-espresso'],
+    availableMods: [],
   },
   {
     id: 'coffee-2',
@@ -22,11 +21,8 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'cappuccino art',
     category: 'Coffee & Tea',
-    availableMods: [
-      { id: 'mod-milk-2', name: 'Oat Milk', price: 0.75 },
-      { id: 'mod-milk-3', name: 'Almond Milk', price: 0.75 },
-      { id: 'mod-flavor-1', name: 'Vanilla Syrup', price: 0.50 },
-    ],
+    modifierGroupIds: ['mod-group-milk', 'mod-group-syrup'],
+    availableMods: [],
   },
   {
     id: 'coffee-3',
@@ -36,11 +32,8 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'iced latte',
     category: 'Coffee & Tea',
-    availableMods: [
-      { id: 'mod-shot-1', name: 'Extra Shot', price: 1.00 },
-      { id: 'mod-milk-2', name: 'Oat Milk', price: 0.75 },
-      { id: 'mod-flavor-2', name: 'Caramel Syrup', price: 0.50 },
-    ],
+    modifierGroupIds: ['mod-group-espresso', 'mod-group-milk', 'mod-group-syrup'],
+    availableMods: [],
   },
   {
     id: 'coffee-4',
@@ -60,10 +53,8 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'fresh croissant',
     category: 'Bakery',
-    availableMods: [
-      { id: 'mod-spread-1', name: 'Add Jam', price: 0.50 },
-      { id: 'mod-spread-2', name: 'Add Butter', price: 0.25 },
-    ],
+    modifierGroupIds: ['mod-group-spreads'],
+    availableMods: [],
   },
   {
     id: 'bakery-2',
@@ -93,10 +84,8 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'club sandwich',
     category: 'Sandwiches & Salads',
-    availableMods: [
-      { id: 'mod-cheese-1', name: 'Add Provolone', price: 1.50 },
-      { id: 'mod-side-1', name: 'No Bacon', price: 0.00 },
-    ],
+    modifierGroupIds: ['mod-group-sandwich-adds'],
+    availableMods: [],
   },
   {
     id: 'sandwich-2',
@@ -105,10 +94,8 @@ let menuItems: MenuItem[] = [
     price: 11.00,
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'caprese panini',
-    category: 'Sandwiches & Salads',
-    availableMods: [
-      { id: 'mod-meat-1', name: 'Add Prosciutto', price: 2.50 },
-    ],
+    modifierGroupIds: ['mod-group-panini-adds'],
+    availableMods: [],
   },
   {
     id: 'salad-1',
@@ -118,10 +105,8 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'caesar salad',
     category: 'Sandwiches & Salads',
-    availableMods: [
-      { id: 'mod-meat-2', name: 'Add Grilled Chicken', price: 4.00 },
-      { id: 'mod-side-2', name: 'Dressing on side', price: 0.00 },
-    ],
+    modifierGroupIds: ['mod-group-salad-adds'],
+    availableMods: [],
   },
   {
     id: 'special-1',
@@ -131,15 +116,25 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'avocado toast',
     category: 'Specials',
-    availableMods: [
-        { id: 'mod-egg-1', name: 'Add Fried Egg', price: 2.00 },
-    ],
+    modifierGroupIds: ['mod-group-toast-adds'],
+    availableMods: [],
   },
 ];
 
+const hydrateMenuItemMods = (item: MenuItem): MenuItem => {
+  const allModifierGroups = getModifierGroups();
+  const availableMods = (item.modifierGroupIds || [])
+    .flatMap(groupId => {
+      const group = allModifierGroups.find(g => g.id === groupId);
+      return group ? group.options : [];
+    });
+  return { ...item, availableMods };
+};
+
+
 // This function now returns a copy of the current menu items array
 export function getMenuItems(): MenuItem[] {
-    return [...menuItems];
+    return menuItems.map(hydrateMenuItemMods);
 }
 
 export function setMenuItems(newItems: MenuItem[]) {
