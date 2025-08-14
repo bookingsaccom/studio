@@ -42,6 +42,7 @@ export default function AdminLayout({
     { href: '/admin/loyalty', label: 'Loyalty', icon: Users },
     { href: '/admin/reports', label: 'Reports', icon: BarChart },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
+    { href: '/admin/users', label: 'Users', icon: Users },
     { href: '/admin/hardware', label: 'Hardware', icon: HardDrive },
   ];
 

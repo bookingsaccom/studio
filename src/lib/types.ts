@@ -39,3 +39,12 @@ export interface Order {
   total: number;
   status: 'new' | 'preparing' | 'ready' | 'completed';
 }
+
+export type UserRole = 'Admin' | 'Cashier';
+
+export interface User {
+    id: string;
+    name: string;
+    email: string;
+    role: UserRole;
+}
