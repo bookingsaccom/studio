@@ -26,15 +26,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { menuItems } from '@/lib/data';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
-  description: z.string().min(1, 'Description is required'),
+  description: z.string().optional(),
   price: z.coerce.number().min(0, 'Price must be a positive number'),
   category: z.enum(['Coffee & Tea', 'Bakery', 'Sandwiches & Salads', 'Specials']),
   imageUrl: z.string().url('Must be a valid URL').min(1, 'Image URL is required'),
-  imageHint: z.string().min(1, 'Image hint is required'),
   availableMods: z.string().optional(),
 });
 
@@ -71,7 +69,6 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
       price: item?.price || 0,
       category: item?.category || 'Coffee & Tea',
       imageUrl: item?.imageUrl || 'https://placehold.co/600x400.png',
-      imageHint: item?.imageHint || '',
       availableMods: item ? formatMods(item.availableMods) : '',
     },
   });
@@ -79,9 +76,11 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
   const onSubmit = (values: FormValues) => {
     const mods = parseMods(values.availableMods);
     const fullItem: MenuItem = {
-      ...(item || { id: '', availableMods: [] }),
+      ...(item || { id: '', availableMods: [], imageHint: '' }), // ensure imageHint is not lost if not in form
       ...values,
+      description: values.description || '', // Ensure description is a string
       availableMods: mods,
+      imageHint: item?.imageHint || values.name.toLowerCase().split(' ').slice(0,2).join(' '),
     };
     onSave(fullItem);
   };
@@ -115,7 +114,7 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>Description (Optional)</FormLabel>
                   <FormControl>
                     <Textarea {...field} />
                   </FormControl>
@@ -177,22 +176,9 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
               name="imageUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Image URL</FormLabel>
+                  <FormLabel>Image</FormLabel>
                   <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="imageHint"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Image Hint</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="e.g. 'espresso shot'" />
+                    <Input type="file" onChange={(e) => field.onChange(e.target.files ? URL.createObjectURL(e.target.files[0]) : '')} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

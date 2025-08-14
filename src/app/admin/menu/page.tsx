@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { menuItems as initialMenuItems } from '@/lib/data';
+import { menuItems as initialMenuItems, setMenuItems as setGlobalMenuItems } from '@/lib/data';
 import type { MenuItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,17 +38,22 @@ export default function MenuManagementPage() {
   };
 
   const handleDelete = (id: string) => {
-    setMenuItems((prev) => prev.filter((item) => item.id !== id));
+    const updatedItems = menuItems.filter((item) => item.id !== id);
+    setMenuItems(updatedItems);
+    setGlobalMenuItems(updatedItems);
   };
   
   const handleSave = (itemData: MenuItem) => {
+    let updatedItems;
     if (editingItem) {
       // Update existing item
-      setMenuItems(menuItems.map(item => item.id === itemData.id ? itemData : item));
+      updatedItems = menuItems.map(item => item.id === itemData.id ? itemData : item);
     } else {
       // Add new item
-      setMenuItems([...menuItems, { ...itemData, id: `new-item-${Date.now()}` }]);
+      updatedItems = [...menuItems, { ...itemData, id: `new-item-${Date.now()}` }];
     }
+    setMenuItems(updatedItems);
+    setGlobalMenuItems(updatedItems);
     setIsFormOpen(false);
     setEditingItem(null);
   };
