@@ -50,6 +50,13 @@ export interface User {
     role: UserRole;
 }
 
+export interface Table {
+  id: string;
+  number: number;
+  name?: string;
+  capacity: number;
+}
+
 export type Permission = 
   | 'manage_menu_items'
   | 'manage_modifiers'
