@@ -23,9 +23,14 @@ export interface MenuItem {
   price: number;
   imageUrl: string;
   imageHint: string;
-  category: string; // Now a string to hold the category name
-  availableMods: Modification[]; // Will be derived from modifier groups at runtime
+  category: string;
+  availableMods: Modification[];
   modifierGroupIds?: string[];
+  sku?: string;
+  soh?: number; // Stock on Hand
+  weight?: number;
+  costPrice?: number;
+  barcode?: string;
 }
 
 export interface OrderItem extends MenuItem {

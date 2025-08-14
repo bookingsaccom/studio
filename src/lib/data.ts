@@ -12,6 +12,10 @@ let menuItems: MenuItem[] = [
     category: 'Coffee & Tea',
     modifierGroupIds: ['mod-group-espresso'],
     availableMods: [],
+    sku: 'CF-ESP-01',
+    soh: 1000,
+    costPrice: 0.50,
+    barcode: '111111111',
   },
   {
     id: 'coffee-2',
@@ -23,6 +27,10 @@ let menuItems: MenuItem[] = [
     category: 'Coffee & Tea',
     modifierGroupIds: ['mod-group-milk', 'mod-group-syrup'],
     availableMods: [],
+    sku: 'CF-CAP-01',
+    soh: 1000,
+    costPrice: 0.80,
+    barcode: '222222222',
   },
   {
     id: 'coffee-3',
@@ -34,6 +42,10 @@ let menuItems: MenuItem[] = [
     category: 'Coffee & Tea',
     modifierGroupIds: ['mod-group-espresso', 'mod-group-milk', 'mod-group-syrup'],
     availableMods: [],
+    sku: 'CF-LAT-ICED-01',
+    soh: 1000,
+    costPrice: 0.90,
+    barcode: '333333333',
   },
   {
     id: 'coffee-4',

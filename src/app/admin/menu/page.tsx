@@ -82,6 +82,9 @@ export default function MenuManagementPage() {
               <TableHead>Name</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Price</TableHead>
+              <TableHead>Cost</TableHead>
+              <TableHead>SOH</TableHead>
+              <TableHead>SKU</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -103,6 +106,9 @@ export default function MenuManagementPage() {
                 <TableCell className="font-medium">{item.name}</TableCell>
                 <TableCell>{item.category}</TableCell>
                 <TableCell>${item.price.toFixed(2)}</TableCell>
+                <TableCell>${item.costPrice?.toFixed(2) ?? 'N/A'}</TableCell>
+                <TableCell>{item.soh ?? 'N/A'}</TableCell>
+                <TableCell>{item.sku ?? 'N/A'}</TableCell>
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
