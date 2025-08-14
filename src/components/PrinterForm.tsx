@@ -32,7 +32,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   type: z.enum(['receipt', 'kitchen', 'reports']),
-  connectionType: z.enum(['network', 'bluetooth', 'system']),
+  connectionType: z.enum(['network', 'bluetooth', 'system', 'opos']),
   ipAddress: z.string().optional(),
 }).refine(data => {
     if (data.connectionType === 'network') {
@@ -83,7 +83,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
         id: printer?.id || '',
         name: currentValues.name,
         type: currentValues.type,
-        connectionType: currentValues.connectionType,
+        connectionType: currentValues.connectionType as PrinterConnectionType,
         ipAddress: currentValues.ipAddress,
     }
 
@@ -171,6 +171,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                           <SelectItem value="network">Network (IP)</SelectItem>
                           <SelectItem value="bluetooth">Bluetooth</SelectItem>
                           <SelectItem value="system">System</SelectItem>
+                          <SelectItem value="opos">OPOS</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -201,7 +202,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                 type="button"
                 variant="outline"
                 onClick={handleTestPrint}
-                disabled={form.watch('connectionType') !== 'network' || !form.formState.isValid}
+                disabled={!form.formState.isValid}
                 className="w-full sm:w-auto"
             >
                 Test Printer

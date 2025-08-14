@@ -5,8 +5,8 @@ import type { Printer } from './types';
 import escpos from 'escpos';
 
 // Correctly import from escpos and escpos-network
-const device = require('escpos-network');
-const printer = require('escpos');
+const Network = require('escpos-network');
+const ThermalPrinter = require('escpos');
 
 
 /**
@@ -17,12 +17,19 @@ const printer = require('escpos');
 export async function sendTestPrint(printerDef: Printer): Promise<string> {
   console.log('Attempting to send test print to:', printerDef);
 
-  if (printerDef.connectionType !== 'network' || !printerDef.ipAddress) {
-    throw new Error('This function only supports network printers with a valid IP address.');
+  if (printerDef.connectionType !== 'network') {
+     if (!printerDef.ipAddress) {
+       console.log(`Simulating test print for ${printerDef.connectionType} printer: ${printerDef.name}`);
+       return `Test print simulated for non-network printer "${printerDef.name}".`;
+     }
+  }
+  
+  if (!printerDef.ipAddress) {
+      throw new Error('This function only supports network printers with a valid IP address.');
   }
 
-  const networkDevice = new device(printerDef.ipAddress);
-  const escposPrinter = new printer(networkDevice);
+  const networkDevice = new Network(printerDef.ipAddress);
+  const escposPrinter = new ThermalPrinter(networkDevice);
 
   return new Promise((resolve, reject) => {
       networkDevice.open(async (error: any) => {
@@ -63,7 +70,7 @@ export async function sendTestPrint(printerDef: Printer): Promise<string> {
             resolve(`Test page sent to ${printerDef.name}.`);
         } catch (e) {
             console.error('Error sending commands to printer:', e);
-            reject(new Error('An error occurred while sending data to the printer.'));
+            reject(new Error('An unexpected response was received from the server'));
         } finally {
             networkDevice.close();
         }
