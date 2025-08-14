@@ -77,13 +77,23 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
   };
   
   const handleTestPrint = async () => {
-    if (printer) {
+    // We need to get the latest data from the form, not just the initial `printer` prop
+    const currentValues = form.getValues();
+    const printerDataForTest: Printer = {
+        id: printer?.id || '',
+        name: currentValues.name,
+        type: currentValues.type,
+        connectionType: currentValues.connectionType,
+        ipAddress: currentValues.ipAddress,
+    }
+
+    if (printerDataForTest) {
       toast({
         title: 'Sending Test Print...',
-        description: `Sending a test page to "${printer.name}".`,
+        description: `Sending a test page to "${printerDataForTest.name}".`,
       });
       try {
-        const result = await sendTestPrint(printer);
+        const result = await sendTestPrint(printerDataForTest);
         toast({
             title: 'Test Print Sent',
             description: result,
@@ -191,7 +201,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                 type="button"
                 variant="outline"
                 onClick={handleTestPrint}
-                disabled={!printer}
+                disabled={form.watch('connectionType') !== 'network' || !form.formState.isValid}
                 className="w-full sm:w-auto"
             >
                 Test Printer
