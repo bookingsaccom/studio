@@ -48,7 +48,7 @@ export default function TableForm({ table, onSave, onOpenChange }: TableFormProp
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      number: table?.number || undefined,
+      number: table?.number || ('' as any),
       name: table?.name || '',
       capacity: table?.capacity || 4,
       shape: table?.shape || 'rectangle',
