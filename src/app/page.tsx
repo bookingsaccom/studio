@@ -102,7 +102,7 @@ export default function Home() {
       }
     };
 
-    const debounce = setTimeout(fetchSuggestions, 1000);
+    const debounce = setTimeout(fetchSuggestions, 500); // Reduced debounce time
     return () => clearTimeout(debounce);
   }, [orderState.items]);
 
@@ -145,7 +145,10 @@ export default function Home() {
   };
   
   const handleStartNewOrder = () => {
-    dispatch({ type: 'REMOVE_ITEM', payload: { uniqueId: '' } }); // Resets order
+    // A bit of a hack to reset the order state by dispatching a remove action
+    // with a non-existent ID, relying on the filter to do the work.
+    // A dedicated 'RESET_ORDER' action would be cleaner.
+    orderState.items.forEach(item => dispatch({ type: 'REMOVE_ITEM', payload: { uniqueId: item.uniqueId } }));
     setAppStatus('ordering');
   };
   
@@ -158,7 +161,8 @@ export default function Home() {
     if(existingItem) {
       dispatch({ type: 'UPDATE_MODS', payload: { uniqueId: item.uniqueId, mods } });
     } else {
-      const newItemWithMods: OrderItem = { ...item, selectedMods: mods };
+      // This is a new item being customized before being added to the order.
+      const newItemWithMods: OrderItem = { ...item, selectedMods: mods, quantity: 1, uniqueId: item.uniqueId || `${item.id}-${Date.now()}` };
       dispatch({ type: 'ADD_ITEM', payload: newItemWithMods });
     }
     setCustomizingItem(null);
@@ -174,7 +178,7 @@ export default function Home() {
   return (
     <div className="flex flex-col h-screen bg-background font-body text-foreground">
       <Header />
-      <main className="flex flex-1 flex-col md:flex-row overflow-hidden">
+      <main className="flex flex-1 flex-col md:flex-row">
         {appStatus === 'ordering' ? (
           <>
             <div className="flex-1 overflow-y-auto p-4 md:p-6">
