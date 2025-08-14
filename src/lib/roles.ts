@@ -1,4 +1,4 @@
-import type { Role, Permission } from './types';
+import type { Role, Permission, UserRole } from './types';
 
 export const allPermissions: { id: Permission, label: string }[] = [
     { id: 'manage_menu_items', label: 'Manage Menu Items' },
@@ -28,9 +28,25 @@ let roles: Role[] = [
 ];
 
 export function getRoles(): Role[] {
-    return [...roles];
+    return [...roles].sort((a,b) => a.name.localeCompare(b.name));
 }
 
-export function setRoles(newRoles: Role[]) {
-    roles = newRoles;
+export function setRoles(roleData: Omit<Role, 'id'> & { id?: string }) {
+    if (roleData.id) {
+        // Update existing role
+        roles = roles.map(r => r.id === roleData.id ? { ...r, ...roleData, id: r.id } : r);
+    } else {
+        // Add new role
+        const newId = roleData.name.replace(/\s+/g, '_').toUpperCase() as UserRole;
+        roles.push({ ...roleData, id: newId });
+    }
+}
+
+export function deleteRole(roleId: string) {
+    // Prevent deleting default roles
+    if (roleId === 'Admin' || roleId === 'Cashier') {
+        console.error('Cannot delete default roles.');
+        return;
+    }
+    roles = roles.filter(r => r.id !== roleId);
 }

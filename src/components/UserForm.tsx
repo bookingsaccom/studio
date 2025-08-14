@@ -3,7 +3,8 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import type { User, UserRole } from '@/lib/types';
+import type { User, UserRole, Role } from '@/lib/types';
+import { getRoles } from '@/lib/roles';
 import React from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -30,7 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   email: z.string().email('Invalid email address'),
-  role: z.enum(['Admin', 'Cashier'], { required_error: 'Role is required' }),
+  role: z.string({ required_error: 'Role is required' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -42,6 +43,12 @@ interface UserFormProps {
 }
 
 export default function UserForm({ user, onSave, onOpenChange }: UserFormProps) {
+  const [roles, setRoles] = React.useState<Role[]>([]);
+
+  React.useEffect(() => {
+    setRoles(getRoles());
+  }, []);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -106,8 +113,9 @@ export default function UserForm({ user, onSave, onOpenChange }: UserFormProps) 
                         </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                            <SelectItem value="Admin">Admin</SelectItem>
-                            <SelectItem value="Cashier">Cashier</SelectItem>
+                            {roles.map(role => (
+                                <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
                     <FormMessage />

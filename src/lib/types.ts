@@ -47,7 +47,7 @@ export interface Order {
   total: number;
 }
 
-export type UserRole = 'Admin' | 'Cashier';
+export type UserRole = 'Admin' | 'Cashier' | string;
 
 export interface User {
     id: string;
