@@ -104,11 +104,10 @@ export default function CategoryForm({ category, onSave, onOpenChange }: Categor
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                             <SelectTrigger>
-                                <SelectValue placeholder="Select a printer or group" />
+                                <SelectValue placeholder="None" />
                             </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="">None</SelectItem>
                                <SelectGroup>
                                 <SelectLabel>Printer Groups</SelectLabel>
                                 {printerGroups.map((group) => (
