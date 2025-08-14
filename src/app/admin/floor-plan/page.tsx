@@ -167,37 +167,47 @@ export default function FloorPlanPage() {
   const getSeatPositions = (table: TableType) => {
     const seats = [];
     const { capacity, shape, width, height } = table;
+    const seatWidth = 16; // Approx width of Armchair icon
+    const seatGap = 18; // Gap from table
     
     if (shape === 'rectangle') {
-      const sides = Math.round(capacity / 2);
-      const topBottom = Math.ceil(capacity / 2);
-      const hSeats = Math.ceil(topBottom / 2);
-      const vSeats = Math.ceil(sides / 2);
+      const isHorizontal = width >= height;
+      const longSide = isHorizontal ? width : height;
+      const shortSide = isHorizontal ? height : width;
 
-      // Top seats
-      for (let i = 0; i < hSeats; i++) {
-        seats.push({ top: -18, left: (width / (hSeats + 1)) * (i + 1) - 8 });
+      const seatsOnLongSide = Math.ceil(capacity / 2);
+      const seatsOnShortSide = Math.floor((capacity - (seatsOnLongSide * 2)) / 2);
+
+      // Place on long sides
+      for (let i = 0; i < seatsOnLongSide; i++) {
+        const pos = (longSide / (seatsOnLongSide)) * (i + 0.5) - (seatWidth / 2);
+        if (isHorizontal) {
+            seats.push({ top: -seatGap, left: pos }); // Top
+            seats.push({ bottom: -seatGap, left: pos }); // Bottom
+        } else {
+            seats.push({ left: -seatGap, top: pos }); // Left
+            seats.push({ right: -seatGap, top: pos }); // Right
+        }
       }
-      // Bottom seats
-      for (let i = 0; i < hSeats; i++) {
-        seats.push({ bottom: -18, left: (width / (hSeats + 1)) * (i + 1) - 8 });
-      }
-       // Left seats
-      for (let i = 0; i < vSeats; i++) {
-        seats.push({ left: -18, top: (height / (vSeats + 1)) * (i + 1) - 8 });
-      }
-      // Right seats
-      for (let i = 0; i < vSeats; i++) {
-        seats.push({ right: -18, top: (height / (vSeats + 1)) * (i + 1) - 8 });
+      // Place on short sides
+      for (let i = 0; i < seatsOnShortSide; i++) {
+        const pos = (shortSide / (seatsOnShortSide)) * (i + 0.5) - (seatWidth / 2);
+        if (isHorizontal) {
+            seats.push({ left: -seatGap, top: pos }); // Left
+            seats.push({ right: -seatGap, top: pos }); // Right
+        } else {
+            seats.push({ top: -seatGap, left: pos }); // Top
+            seats.push({ bottom: -seatGap, left: pos }); // Bottom
+        }
       }
 
     } else { // Circle
       for (let i = 0; i < capacity; i++) {
         const angle = (i / capacity) * 2 * Math.PI;
-        const radius = Math.max(width, height) / 2 + 12;
+        const radius = Math.max(width, height) / 2 + (seatGap - 10);
         seats.push({
-          top: radius * Math.sin(angle) + height / 2 - 8,
-          left: radius * Math.cos(angle) + width / 2 - 8,
+          top: radius * Math.sin(angle) + height / 2 - seatWidth / 2,
+          left: radius * Math.cos(angle) + width / 2 - seatWidth / 2,
         });
       }
     }

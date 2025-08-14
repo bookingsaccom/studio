@@ -93,10 +93,10 @@ export default function OrderSidebar({
           <span>${total.toFixed(2)}</span>
         </div>
         <div className="grid grid-cols-3 gap-2">
-           <Button onClick={onParkSale} variant="outline">
+           <Button onClick={onParkSale} variant="outline" className="flex-1">
             <Archive className="mr-2 h-4 w-4" /> Park Sale
            </Button>
-           <Button onClick={onSendToKitchen} variant="secondary">
+           <Button onClick={onSendToKitchen} variant="secondary" className="flex-1">
             <SendToBack className="mr-2 h-4 w-4" /> Send to Kitchen
            </Button>
            <Button onClick={onPayNow} className="col-span-3 text-lg" size="lg">
