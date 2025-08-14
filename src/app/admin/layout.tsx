@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Settings,
   Home,
+  Wrench,
 } from 'lucide-react';
 
 import {
@@ -76,9 +77,11 @@ export default function AdminLayout({
               </SidebarMenu>
             </SidebarFooter>
           </Sidebar>
-          <SidebarInset>
-            <main className="flex-1 overflow-y-auto p-6">{children}</main>
-          </SidebarInset>
+          <main className="flex-1 overflow-y-auto">
+            <div className="p-6">
+              {children}
+            </div>
+          </main>
         </div>
       </div>
     </SidebarProvider>
