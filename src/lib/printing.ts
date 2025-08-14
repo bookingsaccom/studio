@@ -2,11 +2,9 @@
 'use server';
 
 import type { Printer } from './types';
-import escpos from 'escpos';
-
-// Correctly import from escpos and escpos-network
-const Network = require('escpos-network');
-const ThermalPrinter = require('escpos');
+const escpos = require('escpos');
+escpos.Network = require('escpos-network');
+const {Network, ThermalPrinter} = escpos;
 
 
 /**
@@ -17,15 +15,15 @@ const ThermalPrinter = require('escpos');
 export async function sendTestPrint(printerDef: Printer): Promise<string> {
   console.log('Attempting to send test print to:', printerDef);
 
-  if (printerDef.connectionType !== 'network') {
-     if (!printerDef.ipAddress) {
-       console.log(`Simulating test print for ${printerDef.connectionType} printer: ${printerDef.name}`);
-       return `Test print simulated for non-network printer "${printerDef.name}".`;
-     }
+  if (printerDef.connectionType !== 'network' && printerDef.connectionType !== 'opos') {
+       if (!printerDef.ipAddress) {
+         console.log(`Simulating test print for ${printerDef.connectionType} printer: ${printerDef.name}`);
+         return `Test print simulated for non-network printer "${printerDef.name}".`;
+       }
   }
   
   if (!printerDef.ipAddress) {
-      throw new Error('This function only supports network printers with a valid IP address.');
+      throw new Error('This function only supports network or OPOS printers with a valid IP address.');
   }
 
   const networkDevice = new Network(printerDef.ipAddress);
@@ -51,6 +49,7 @@ export async function sendTestPrint(printerDef: Printer): Promise<string> {
                 .text(`Printer: ${printerDef.name}`)
                 .text(`IP: ${printerDef.ipAddress}`)
                 .text(`Type: ${printerDef.type}`)
+                .text(`Connection: ${printerDef.connectionType}`)
                 .text('This is a test print from Vendetta POS.')
                 .qrimage('https://www.google.com', { type: 'qrcode', size: 6 })
                 .feed(3)

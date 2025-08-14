@@ -35,12 +35,12 @@ const formSchema = z.object({
   connectionType: z.enum(['network', 'bluetooth', 'system', 'opos']),
   ipAddress: z.string().optional(),
 }).refine(data => {
-    if (data.connectionType === 'network') {
+    if (data.connectionType === 'network' || data.connectionType === 'opos') {
         return z.string().ip({ version: 'v4', message: "Invalid IP address" }).safeParse(data.ipAddress).success;
     }
     return true;
 }, {
-    message: 'A valid IP address is required for network printers',
+    message: 'A valid IP address is required for Network or OPOS printers',
     path: ['ipAddress'],
 });
 
@@ -71,7 +71,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
     const dataToSave = {
         id: printer?.id,
         ...values,
-        ipAddress: values.connectionType === 'network' ? values.ipAddress : undefined,
+        ipAddress: (values.connectionType === 'network' || values.connectionType === 'opos') ? values.ipAddress : undefined,
     };
     onSave(dataToSave);
   };
@@ -179,7 +179,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                   )}
                 />
 
-                {connectionType === 'network' && (
+                {(connectionType === 'network' || connectionType === 'opos') && (
                     <FormField
                         control={form.control}
                         name="ipAddress"
