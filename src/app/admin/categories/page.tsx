@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { getCategories, setCategories as setGlobalCategories } from '@/lib/categories';
-import type { Category } from '@/lib/types';
+import type { Category, Printer } from '@/lib/types';
+import { getPrinters } from '@/lib/printers';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -12,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PlusCircle, MoreHorizontal, Check, X } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Printer as PrinterIcon } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,15 +21,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import CategoryForm from '@/components/CategoryForm';
-import { Badge } from '@/components/ui/badge';
 
 export default function CategoryManagementPage() {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [printers, setPrinters] = useState<Printer[]>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
   useEffect(() => {
     setCategories(getCategories());
+    setPrinters(getPrinters());
   }, []);
 
   const handleAddNew = () => {
@@ -59,6 +61,11 @@ export default function CategoryManagementPage() {
     setIsFormOpen(false);
     setEditingCategory(null);
   };
+  
+  const getPrinterName = (printerId?: string) => {
+      if (!printerId) return 'None';
+      return printers.find(p => p.id === printerId)?.name || 'Unknown';
+  }
 
   return (
     <div>
@@ -77,7 +84,7 @@ export default function CategoryManagementPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Print to Kitchen</TableHead>
+              <TableHead>Assigned Printer</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -88,14 +95,10 @@ export default function CategoryManagementPage() {
               <TableRow key={category.id}>
                 <TableCell className="font-medium">{category.name}</TableCell>
                 <TableCell>
-                  <Badge variant={category.printToKitchen ? 'default' : 'secondary'}>
-                    {category.printToKitchen ? (
-                      <Check className="mr-2 h-4 w-4" />
-                    ) : (
-                      <X className="mr-2 h-4 w-4" />
-                    )}
-                    {category.printToKitchen ? 'Yes' : 'No'}
-                  </Badge>
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <PrinterIcon className="h-4 w-4" />
+                    <span>{getPrinterName(category.printerId)}</span>
+                  </div>
                 </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>

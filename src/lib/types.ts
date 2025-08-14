@@ -10,10 +10,18 @@ export interface ModifierGroup {
   options: Modification[];
 }
 
+export interface Printer {
+  id: string;
+  name: string;
+  ipAddress: string;
+  type: 'receipt' | 'kitchen' | 'bar';
+}
+
 export interface Category {
   id: string;
   name: string;
-  printToKitchen: boolean;
+  printToKitchen: boolean; // Kept for simplicity, can be deprecated later
+  printerId?: string;
 }
 
 export interface MenuItem {

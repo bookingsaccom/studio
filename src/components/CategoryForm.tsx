@@ -3,7 +3,8 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import type { Category } from '@/lib/types';
+import type { Category, Printer } from '@/lib/types';
+import { getPrinters } from '@/lib/printers';
 import React from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -26,10 +27,13 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   printToKitchen: z.boolean(),
+  printerId: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -41,11 +45,18 @@ interface CategoryFormProps {
 }
 
 export default function CategoryForm({ category, onSave, onOpenChange }: CategoryFormProps) {
+  const [printers, setPrinters] = React.useState<Printer[]>([]);
+
+  React.useEffect(() => {
+    setPrinters(getPrinters());
+  }, []);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: category?.name || '',
       printToKitchen: category?.printToKitchen ?? true,
+      printerId: category?.printerId || '',
     },
   });
 
@@ -70,17 +81,42 @@ export default function CategoryForm({ category, onSave, onOpenChange }: Categor
             <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-1" id="category-form">
                 <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Category Name</FormLabel>
-                    <FormControl>
-                        <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Category Name</FormLabel>
+                      <FormControl>
+                          <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="printerId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Assigned Printer</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a printer" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="">None</SelectItem>
+                            {printers.map((printer) => (
+                                <SelectItem key={printer.id} value={printer.id}>
+                                {printer.name} ({printer.type})
+                                </SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
                 />
                 <FormField
                   control={form.control}
