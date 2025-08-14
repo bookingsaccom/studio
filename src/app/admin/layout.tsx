@@ -8,7 +8,7 @@ import {
   LayoutDashboard,
   Settings,
   Home,
-  Wrench,
+  HardDrive,
   Sparkles,
   Shapes,
 } from 'lucide-react';
@@ -24,8 +24,6 @@ import {
   SidebarHeader,
 } from '@/components/ui/sidebar';
 
-import AdminHeader from '@/components/AdminHeader';
-
 export default function AdminLayout({
   children,
 }: {
@@ -40,13 +38,16 @@ export default function AdminLayout({
     { href: '/admin/categories', label: 'Categories', icon: Shapes },
     { href: '/admin/reports', label: 'Reports', icon: BarChart },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
+    { href: '/admin/hardware', label: 'Hardware', icon: HardDrive },
   ];
 
   return (
     <SidebarProvider>
       <div className="flex h-screen bg-background">
         <Sidebar>
-          <SidebarHeader className="h-16" />
+          <SidebarHeader className="h-16 flex items-center justify-center">
+            {/* Header content can go here if needed */}
+          </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
               {menuItems.map((item) => (
