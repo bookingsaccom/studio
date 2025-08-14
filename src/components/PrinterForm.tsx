@@ -3,7 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import type { Printer } from '@/lib/types';
+import type { Printer, PrinterConnectionType } from '@/lib/types';
 import React from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -30,8 +30,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   type: z.enum(['receipt', 'kitchen', 'bar']),
-  ipAddress: z.string().ip({ version: 'v4', message: "Invalid IP address" }).optional().or(z.literal('')),
+  connectionType: z.enum(['network', 'bluetooth', 'system']),
+  ipAddress: z.string().optional(),
+}).refine(data => {
+    if (data.connectionType === 'network') {
+        return z.string().ip({ version: 'v4', message: "Invalid IP address" }).safeParse(data.ipAddress).success;
+    }
+    return true;
+}, {
+    message: 'A valid IP address is required for network printers',
+    path: ['ipAddress'],
 });
+
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -47,12 +57,20 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
     defaultValues: {
       name: printer?.name || '',
       type: printer?.type || 'kitchen',
+      connectionType: printer?.connectionType || 'network',
       ipAddress: printer?.ipAddress || '',
     },
   });
 
+  const connectionType = form.watch('connectionType');
+
   const onSubmit = (values: FormValues) => {
-    onSave({ id: printer?.id, ...values });
+    const dataToSave = {
+        id: printer?.id,
+        ...values,
+        ipAddress: values.connectionType === 'network' ? values.ipAddress : undefined,
+    };
+    onSave(dataToSave);
   };
 
   return (
@@ -68,17 +86,17 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
             <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-1" id="printer-form">
                 <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Printer Name</FormLabel>
-                    <FormControl>
-                        <Input {...field} placeholder="e.g. Main Kitchen Printer" />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Printer Name</FormLabel>
+                        <FormControl>
+                            <Input {...field} placeholder="e.g. Main Kitchen Printer" />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
                 />
                 <FormField
                   control={form.control}
@@ -102,19 +120,44 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                     </FormItem>
                   )}
                 />
-                 <FormField
-                control={form.control}
-                name="ipAddress"
-                render={({ field }) => (
+                <FormField
+                  control={form.control}
+                  name="connectionType"
+                  render={({ field }) => (
                     <FormItem>
-                    <FormLabel>IP Address</FormLabel>
-                    <FormControl>
-                        <Input {...field} placeholder="e.g. 192.168.1.100" />
-                    </FormControl>
-                    <FormMessage />
+                      <FormLabel>Connection Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a connection type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="network">Network (IP)</SelectItem>
+                          <SelectItem value="bluetooth">Bluetooth</SelectItem>
+                          <SelectItem value="system">System</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
                     </FormItem>
-                )}
+                  )}
                 />
+
+                {connectionType === 'network' && (
+                    <FormField
+                        control={form.control}
+                        name="ipAddress"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>IP Address</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="e.g. 192.168.1.100" />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                )}
             </form>
             </Form>
         </div>

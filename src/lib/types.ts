@@ -10,17 +10,20 @@ export interface ModifierGroup {
   options: Modification[];
 }
 
+export type PrinterConnectionType = 'network' | 'bluetooth' | 'system';
+
 export interface Printer {
   id: string;
   name: string;
-  ipAddress: string;
   type: 'receipt' | 'kitchen' | 'bar';
+  connectionType: PrinterConnectionType;
+  ipAddress?: string; // For network printers
 }
 
 export interface Category {
   id: string;
   name: string;
-  printToKitchen: boolean; // Kept for simplicity, can be deprecated later
+  printToKitchen: boolean;
   printerId?: string;
 }
 
