@@ -32,15 +32,13 @@ const formSchema = z.object({
   name: z.string().optional(),
   capacity: z.coerce.number().int().min(1, 'Capacity must be at least 1'),
   shape: z.enum(['rectangle', 'circle']),
-  x: z.coerce.number().int().min(0),
-  y: z.coerce.number().int().min(0),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
 interface TableFormProps {
-  table: Table | null;
-  onSave: (data: Omit<Table, 'id'> & { id?: string }) => void;
+  table: Omit<Table, 'x' | 'y'> | null;
+  onSave: (data: Omit<Table, 'id' | 'x' | 'y'> & { id?: string }) => void;
   onOpenChange: (isOpen: boolean) => void;
 }
 
@@ -52,8 +50,6 @@ export default function TableForm({ table, onSave, onOpenChange }: TableFormProp
       name: table?.name || '',
       capacity: table?.capacity || undefined,
       shape: table?.shape || 'rectangle',
-      x: table?.x || 10,
-      y: table?.y || 10,
     },
   });
 
@@ -133,34 +129,6 @@ export default function TableForm({ table, onSave, onOpenChange }: TableFormProp
                     </FormItem>
                   )}
                 />
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                    control={form.control}
-                    name="x"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>X Position</FormLabel>
-                        <FormControl>
-                            <Input type="number" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                    <FormField
-                    control={form.control}
-                    name="y"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Y Position</FormLabel>
-                        <FormControl>
-                            <Input type="number" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                </div>
             </form>
             </Form>
         </div>
