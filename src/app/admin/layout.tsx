@@ -14,6 +14,7 @@ import {
   Users,
   Table,
   ShieldCheck,
+  Map,
 } from 'lucide-react';
 
 import {
@@ -40,6 +41,7 @@ export default function AdminLayout({
     { href: '/admin/modifiers', label: 'Modifiers', icon: Sparkles },
     { href: '/admin/categories', label: 'Categories', icon: Shapes },
     { href: '/admin/table-management', label: 'Table Management', icon: Table },
+    { href: '/admin/floor-plan', label: 'Floor Plan', icon: Map },
     { href: '/admin/loyalty', label: 'Loyalty', icon: Users },
     { href: '/admin/reports', label: 'Reports', icon: BarChart },
     { href: '/admin/settings', label: 'Settings', icon: Settings },

@@ -55,6 +55,9 @@ export interface Table {
   number: number;
   name?: string;
   capacity: number;
+  shape: 'rectangle' | 'circle';
+  x: number;
+  y: number;
 }
 
 export type Permission = 
@@ -67,7 +70,8 @@ export type Permission =
   | 'manage_settings'
   | 'manage_users'
   | 'manage_roles'
-  | 'manage_hardware';
+  | 'manage_hardware'
+  | 'manage_floor_plan';
 
 export interface Role {
     id: UserRole;

@@ -25,11 +25,15 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
   number: z.coerce.number().int().min(1, 'Table number is required'),
   name: z.string().optional(),
   capacity: z.coerce.number().int().min(1, 'Capacity must be at least 1'),
+  shape: z.enum(['rectangle', 'circle']),
+  x: z.coerce.number().int().min(0),
+  y: z.coerce.number().int().min(0),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -47,6 +51,9 @@ export default function TableForm({ table, onSave, onOpenChange }: TableFormProp
       number: table?.number || undefined,
       name: table?.name || '',
       capacity: table?.capacity || undefined,
+      shape: table?.shape || 'rectangle',
+      x: table?.x || 10,
+      y: table?.y || 10,
     },
   });
 
@@ -105,6 +112,55 @@ export default function TableForm({ table, onSave, onOpenChange }: TableFormProp
                     </FormItem>
                 )}
                 />
+                <FormField
+                  control={form.control}
+                  name="shape"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Shape</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a shape" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="rectangle">Rectangle</SelectItem>
+                          <SelectItem value="circle">Circle</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                    control={form.control}
+                    name="x"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>X Position</FormLabel>
+                        <FormControl>
+                            <Input type="number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="y"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Y Position</FormLabel>
+                        <FormControl>
+                            <Input type="number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
             </form>
             </Form>
         </div>

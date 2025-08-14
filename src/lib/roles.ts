@@ -5,6 +5,7 @@ export const allPermissions: { id: Permission, label: string }[] = [
     { id: 'manage_modifiers', label: 'Manage Modifiers' },
     { id: 'manage_categories', label: 'Manage Categories' },
     { id: 'manage_tables', label: 'Manage Tables' },
+    { id: 'manage_floor_plan', label: 'Manage Floor Plan' },
     { id: 'manage_loyalty', label: 'Manage Loyalty Program' },
     { id: 'view_reports', label: 'View Reports' },
     { id: 'manage_settings', label: 'Manage General Settings' },
