@@ -6,6 +6,7 @@ import * as z from 'zod';
 import type { Printer, PrinterConnectionType } from '@/lib/types';
 import React from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { sendTestPrint } from '@/lib/printing';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -75,12 +76,25 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
     onSave(dataToSave);
   };
   
-  const handleTestPrint = () => {
+  const handleTestPrint = async () => {
     if (printer) {
       toast({
-        title: 'Print Test Sent',
-        description: `A test page has been sent to "${printer.name}".`,
+        title: 'Sending Test Print...',
+        description: `Sending a test page to "${printer.name}".`,
       });
+      try {
+        const result = await sendTestPrint(printer);
+        toast({
+            title: 'Test Print Sent',
+            description: result,
+        });
+      } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Print Test Failed',
+            description: (error as Error).message,
+        });
+      }
     }
   };
 
