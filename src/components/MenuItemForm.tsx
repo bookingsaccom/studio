@@ -3,8 +3,9 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import type { MenuItem, ModifierGroup } from '@/lib/types';
+import type { MenuItem, ModifierGroup, Category } from '@/lib/types';
 import { getModifierGroups } from '@/lib/modifiers';
+import { getCategories } from '@/lib/categories';
 import React from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -29,13 +30,12 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   description: z.string().optional(),
   price: z.coerce.number().min(0, 'Price must be a positive number'),
-  category: z.enum(['Coffee & Tea', 'Bakery', 'Sandwiches & Salads', 'Specials']),
+  category: z.string().min(1, 'Category is required'),
   imageUrl: z.string().url('Must be a valid URL').min(1, 'Image URL is required'),
   modifierGroupIds: z.array(z.string()).optional(),
 });
@@ -51,9 +51,11 @@ interface MenuItemFormProps {
 
 export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFormProps) {
   const [modifierGroups, setModifierGroups] = React.useState<ModifierGroup[]>([]);
+  const [categories, setCategories] = React.useState<Category[]>([]);
 
   React.useEffect(() => {
     setModifierGroups(getModifierGroups());
+    setCategories(getCategories());
   }, []);
 
   const form = useForm<FormValues>({
@@ -62,7 +64,7 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
       name: item?.name || '',
       description: item?.description || '',
       price: item?.price || 0,
-      category: item?.category || 'Coffee & Tea',
+      category: item?.category || '',
       imageUrl: item?.imageUrl || 'https://placehold.co/600x400.png',
       modifierGroupIds: item?.modifierGroupIds || [],
     },
@@ -144,10 +146,11 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
                         </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                        <SelectItem value="Coffee & Tea">Coffee & Tea</SelectItem>
-                        <SelectItem value="Bakery">Bakery</SelectItem>
-                        <SelectItem value="Sandwiches & Salads">Sandwiches & Salads</SelectItem>
-                        <SelectItem value="Specials">Specials</SelectItem>
+                          {categories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.name}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                     </Select>
                     <FormMessage />

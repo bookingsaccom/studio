@@ -10,6 +10,11 @@ export interface ModifierGroup {
   options: Modification[];
 }
 
+export interface Category {
+  id: string;
+  name: string;
+}
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -17,7 +22,7 @@ export interface MenuItem {
   price: number;
   imageUrl: string;
   imageHint: string;
-  category: 'Coffee & Tea' | 'Bakery' | 'Sandwiches & Salads' | 'Specials';
+  category: string; // Now a string to hold the category name
   availableMods: Modification[]; // Will be derived from modifier groups at runtime
   modifierGroupIds?: string[];
 }

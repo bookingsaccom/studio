@@ -43,6 +43,7 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'chai latte',
     category: 'Coffee & Tea',
+    modifierGroupIds: [],
     availableMods: [],
   },
   {
@@ -64,6 +65,7 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'blueberry muffin',
     category: 'Bakery',
+    modifierGroupIds: [],
     availableMods: [],
   },
   {
@@ -74,6 +76,7 @@ let menuItems: MenuItem[] = [
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'chocolate cookie',
     category: 'Bakery',
+    modifierGroupIds: [],
     availableMods: [],
   },
   {
@@ -94,6 +97,7 @@ let menuItems: MenuItem[] = [
     price: 11.00,
     imageUrl: 'https://placehold.co/600x400.png',
     imageHint: 'caprese panini',
+    category: 'Sandwiches & Salads',
     modifierGroupIds: ['mod-group-panini-adds'],
     availableMods: [],
   },

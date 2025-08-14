@@ -1,28 +1,34 @@
 'use client';
 
 import type { MenuItem } from '@/lib/types';
+import { getCategories } from '@/lib/categories';
 import MenuItemCard from '@/components/MenuItemCard';
-import { Coffee, Cookie, Sandwich, Sparkles as SpecialsIcon } from 'lucide-react';
+import { Coffee, Cookie, Sandwich, Sparkles as SpecialsIcon, HelpCircle } from 'lucide-react';
+import { useMemo } from 'react';
 
 interface MenuGridProps {
   menuItems: MenuItem[];
   onAddItem: (item: MenuItem) => void;
 }
 
-const categoryIcons: Record<MenuItem['category'], React.ReactNode> = {
+const categoryIcons: Record<string, React.ReactNode> = {
   'Coffee & Tea': <Coffee className="h-5 w-5" />,
   'Bakery': <Cookie className="h-5 w-5" />,
   'Sandwiches & Salads': <Sandwich className="h-5 w-5" />,
   'Specials': <SpecialsIcon className="h-5 w-5" />,
 };
 
+const DefaultIcon = <HelpCircle className="h-5 w-5" />;
+
 export default function MenuGrid({ menuItems, onAddItem }: MenuGridProps) {
+  const categories = useMemo(() => getCategories(), []);
+  
   const groupedMenu = menuItems.reduce((acc, item) => {
     (acc[item.category] = acc[item.category] || []).push(item);
     return acc;
-  }, {} as Record<MenuItem['category'], MenuItem[]>);
+  }, {} as Record<string, MenuItem[]>);
 
-  const categoryOrder: MenuItem['category'][] = ['Specials', 'Coffee & Tea', 'Sandwiches & Salads', 'Bakery'];
+  const categoryOrder = categories.map(c => c.name);
 
   return (
     <div className="space-y-8">
@@ -31,7 +37,7 @@ export default function MenuGrid({ menuItems, onAddItem }: MenuGridProps) {
           <div key={category}>
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                 {categoryIcons[category]}
+                 {categoryIcons[category] || DefaultIcon}
               </div>
               <h2 className="text-2xl font-bold tracking-tight text-foreground">{category}</h2>
             </div>

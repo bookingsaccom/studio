@@ -10,6 +10,7 @@ import {
   Home,
   Wrench,
   Sparkles,
+  Shapes,
 } from 'lucide-react';
 
 import {
@@ -36,6 +37,7 @@ export default function AdminLayout({
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/admin/menu', label: 'Menu Items', icon: ClipboardList },
     { href: '/admin/modifiers', label: 'Modifiers', icon: Sparkles },
+    { href: '/admin/categories', label: 'Categories', icon: Shapes },
     { href: '/admin/reports', label: 'Reports', icon: BarChart },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
   ];
@@ -77,9 +79,7 @@ export default function AdminLayout({
           </SidebarFooter>
         </Sidebar>
         <main className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto p-6">
-            {children}
-          </div>
+          <div className="flex-1 overflow-y-auto p-6">{children}</div>
         </main>
       </div>
     </SidebarProvider>
