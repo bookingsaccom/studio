@@ -48,3 +48,21 @@ export interface User {
     email: string;
     role: UserRole;
 }
+
+export type Permission = 
+  | 'manage_menu_items'
+  | 'manage_modifiers'
+  | 'manage_categories'
+  | 'manage_tables'
+  | 'manage_loyalty'
+  | 'view_reports'
+  | 'manage_settings'
+  | 'manage_users'
+  | 'manage_roles'
+  | 'manage_hardware';
+
+export interface Role {
+    id: UserRole;
+    name: string;
+    permissions: Permission[];
+}

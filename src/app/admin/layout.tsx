@@ -13,6 +13,7 @@ import {
   Shapes,
   Users,
   Table,
+  ShieldCheck,
 } from 'lucide-react';
 
 import {
@@ -43,6 +44,7 @@ export default function AdminLayout({
     { href: '/admin/reports', label: 'Reports', icon: BarChart },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
     { href: '/admin/users', label: 'Users', icon: Users },
+    { href: '/admin/roles', label: 'Roles', icon: ShieldCheck },
     { href: '/admin/hardware', label: 'Hardware', icon: HardDrive },
   ];
 
