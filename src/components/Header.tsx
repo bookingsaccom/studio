@@ -1,11 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Coffee, Settings, Wifi, WifiOff } from 'lucide-react';
+import { Coffee, Settings, Wifi, WifiOff, Archive } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
+import { Badge } from './ui/badge';
 
-export default function Header() {
+interface HeaderProps {
+    onShowParkedSales: () => void;
+    parkedSalesCount: number;
+}
+
+export default function Header({ onShowParkedSales, parkedSalesCount }: HeaderProps) {
   const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
@@ -46,6 +52,13 @@ export default function Header() {
             </>
             )}
         </div>
+         <Button variant="outline" size="sm" onClick={onShowParkedSales} className="relative">
+            <Archive className="mr-2 h-4 w-4" />
+            Parked Sales
+            {parkedSalesCount > 0 && (
+                <Badge className="absolute -right-2 -top-2 h-5 w-5 justify-center p-0">{parkedSalesCount}</Badge>
+            )}
+        </Button>
         <Button asChild variant="outline" size="sm">
             <Link href="/admin">
                 <Settings className="mr-2 h-4 w-4" />

@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useReducer, useEffect, useMemo } from 'react';
-import type { OrderItem, MenuItem, Modification } from '@/lib/types';
+import type { OrderItem, MenuItem, Modification, Order } from '@/lib/types';
 import { getMenuItems } from '@/lib/data';
 import { getUpsellSuggestions } from '@/app/actions';
 import { useToast } from "@/hooks/use-toast"
+import { addParkedSale, getParkedSales, removeParkedSale } from '@/lib/parked-sales';
 
 import Header from '@/components/Header';
 import MenuGrid from '@/components/MenuGrid';
@@ -12,6 +13,8 @@ import OrderSidebar from '@/components/OrderSidebar';
 import OrderStatus from '@/components/OrderStatus';
 import CustomizationDialog from '@/components/CustomizationDialog';
 import PaymentDialog from '@/components/PaymentDialog';
+import ParkSaleDialog from '@/components/ParkSaleDialog';
+import ParkedSalesDialog from '@/components/ParkedSalesDialog';
 
 
 type OrderState = {
@@ -23,7 +26,8 @@ type OrderAction =
   | { type: 'REMOVE_ITEM'; payload: { uniqueId: string } }
   | { type: 'UPDATE_QUANTITY'; payload: { uniqueId: string; quantity: number } }
   | { type: 'UPDATE_MODS'; payload: { uniqueId: string; mods: Modification[] } }
-  | { type: 'CLEAR_ORDER' };
+  | { type: 'CLEAR_ORDER' }
+  | { type: 'LOAD_ORDER'; payload: OrderItem[] };
 
 
 const initialOrderState: OrderState = {
@@ -74,6 +78,8 @@ function orderReducer(state: OrderState, action: OrderAction): OrderState {
     }
     case 'CLEAR_ORDER':
         return { ...state, items: [] };
+    case 'LOAD_ORDER':
+        return { ...state, items: action.payload };
     default:
       return state;
   }
@@ -87,9 +93,13 @@ export default function Home() {
   const [customizingItem, setCustomizingItem] = useState<OrderItem | null>(null);
   const [allMenuItems, setAllMenuItems] = useState<MenuItem[]>([]);
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
+  const [isParkSaleDialogOpen, setIsParkSaleDialogOpen] = useState(false);
+  const [isParkedSalesDialogOpen, setIsParkedSalesDialogOpen] = useState(false);
+  const [parkedSales, setParkedSales] = useState<Order[]>([]);
 
   useEffect(() => {
     setAllMenuItems(getMenuItems());
+    setParkedSales(getParkedSales());
   }, []);
 
 
@@ -174,9 +184,22 @@ export default function Home() {
       toast({ variant: "destructive", title: "Cannot park an empty order."});
       return;
     }
-    // In a real app, you'd save the order state here
+    setIsParkSaleDialogOpen(true);
+  }
+
+  const handleConfirmParkSale = (name: string) => {
+    const newParkedSale: Order = {
+        id: `parked-${Date.now()}`,
+        name,
+        createdAt: Date.now(),
+        items: orderState.items,
+        total: orderTotal,
+    };
+    addParkedSale(newParkedSale);
+    setParkedSales(getParkedSales());
     handleClearOrder();
-    toast({ title: "Sale Parked", description: "The current sale has been saved." });
+    setIsParkSaleDialogOpen(false);
+    toast({ title: "Sale Parked", description: `The sale "${name}" has been saved.` });
   }
 
   const handleSendToKitchen = () => {
@@ -216,9 +239,23 @@ export default function Home() {
     }
   };
 
+  const handleRestoreParkedSale = (sale: Order) => {
+    dispatch({ type: 'LOAD_ORDER', payload: sale.items });
+    removeParkedSale(sale.id);
+    setParkedSales(getParkedSales());
+    setIsParkedSalesDialogOpen(false);
+    toast({ title: 'Sale Restored', description: `Sale "${sale.name}" has been loaded.`})
+  }
+  
+  const handleDeleteParkedSale = (saleId: string) => {
+    removeParkedSale(saleId);
+    setParkedSales(getParkedSales());
+    toast({ title: 'Sale Deleted', description: 'The parked sale has been deleted.'})
+  }
+
   return (
     <div className="flex flex-col h-screen bg-background font-body text-foreground">
-      <Header />
+      <Header onShowParkedSales={() => setIsParkedSalesDialogOpen(true)} parkedSalesCount={parkedSales.length} />
       <main className="flex flex-1 flex-col md:flex-row overflow-hidden">
         {appStatus === 'ordering' ? (
           <>
@@ -262,6 +299,20 @@ export default function Home() {
                 setIsPaymentDialogOpen(false);
                 setAppStatus('order_placed');
             }}
+        />
+      )}
+       {isParkSaleDialogOpen && (
+        <ParkSaleDialog
+            onOpenChange={setIsParkSaleDialogOpen}
+            onConfirm={handleConfirmParkSale}
+        />
+      )}
+      {isParkedSalesDialogOpen && (
+        <ParkedSalesDialog
+            parkedSales={parkedSales}
+            onOpenChange={setIsParkedSalesDialogOpen}
+            onRestore={handleRestoreParkedSale}
+            onDelete={handleDeleteParkedSale}
         />
       )}
     </div>

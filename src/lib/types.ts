@@ -35,9 +35,10 @@ export interface OrderItem extends MenuItem {
 
 export interface Order {
   id: string;
+  name: string; // To identify parked sales
+  createdAt: number; // Timestamp
   items: OrderItem[];
   total: number;
-  status: 'new' | 'preparing' | 'ready' | 'completed';
 }
 
 export type UserRole = 'Admin' | 'Cashier';
