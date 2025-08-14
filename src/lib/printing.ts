@@ -4,8 +4,9 @@
 import type { Printer } from './types';
 import escpos from 'escpos';
 
-// Adjusted imports for escpos-network
-const { Network, ThermalPrinter } = require('escpos-network');
+// Correctly import from escpos and escpos-network
+const device = require('escpos-network');
+const printer = require('escpos');
 
 
 /**
@@ -13,21 +14,21 @@ const { Network, ThermalPrinter } = require('escpos-network');
  * @param printer The printer to send the test print to.
  * @returns A promise that resolves with a success message or rejects with an error.
  */
-export async function sendTestPrint(printer: Printer): Promise<string> {
-  console.log('Attempting to send test print to:', printer);
+export async function sendTestPrint(printerDef: Printer): Promise<string> {
+  console.log('Attempting to send test print to:', printerDef);
 
-  if (printer.connectionType !== 'network' || !printer.ipAddress) {
+  if (printerDef.connectionType !== 'network' || !printerDef.ipAddress) {
     throw new Error('This function only supports network printers with a valid IP address.');
   }
 
-  const device = new Network(printer.ipAddress);
-  const escposPrinter = new ThermalPrinter(device);
+  const networkDevice = new device(printerDef.ipAddress);
+  const escposPrinter = new printer(networkDevice);
 
   return new Promise((resolve, reject) => {
-      device.open(async (error: any) => {
+      networkDevice.open(async (error: any) => {
         if (error) {
             console.error('Error opening network connection:', error);
-            reject(new Error(`Failed to connect to printer at ${printer.ipAddress}. Make sure it's online and accessible.`));
+            reject(new Error(`Failed to connect to printer at ${printerDef.ipAddress}. Make sure it's online and accessible.`));
             return;
         }
 
@@ -40,9 +41,9 @@ export async function sendTestPrint(printer: Printer): Promise<string> {
                 .text('Test Print')
                 .text('----------------')
                 .align('lt')
-                .text(`Printer: ${printer.name}`)
-                .text(`IP: ${printer.ipAddress}`)
-                .text(`Type: ${printer.type}`)
+                .text(`Printer: ${printerDef.name}`)
+                .text(`IP: ${printerDef.ipAddress}`)
+                .text(`Type: ${printerDef.type}`)
                 .text('This is a test print from Vendetta POS.')
                 .qrimage('https://www.google.com', { type: 'qrcode', size: 6 })
                 .feed(3)
@@ -58,13 +59,13 @@ export async function sendTestPrint(printer: Printer): Promise<string> {
                 })
             });
 
-            console.log(`Test print successfully sent to ${printer.name}`);
-            resolve(`Test page sent to ${printer.name}.`);
+            console.log(`Test print successfully sent to ${printerDef.name}`);
+            resolve(`Test page sent to ${printerDef.name}.`);
         } catch (e) {
             console.error('Error sending commands to printer:', e);
             reject(new Error('An error occurred while sending data to the printer.'));
         } finally {
-            device.close();
+            networkDevice.close();
         }
     });
   });
