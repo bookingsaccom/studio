@@ -2,9 +2,10 @@
 'use server';
 
 import type { Printer } from './types';
+
+// Use dynamic imports to handle CommonJS modules in an ES module environment
 const escpos = require('escpos');
-escpos.Network = require('escpos-network');
-const {Network, ThermalPrinter} = escpos;
+const escposNetwork = require('escpos-network');
 
 
 /**
@@ -16,17 +17,19 @@ export async function sendTestPrint(printerDef: Printer): Promise<string> {
   console.log('Attempting to send test print to:', printerDef);
 
   if (printerDef.connectionType !== 'network' && printerDef.connectionType !== 'opos') {
-       if (!printerDef.ipAddress) {
-         console.log(`Simulating test print for ${printerDef.connectionType} printer: ${printerDef.name}`);
-         return `Test print simulated for non-network printer "${printerDef.name}".`;
-       }
+       console.log(`Simulating test print for ${printerDef.connectionType} printer: ${printerDef.name}`);
+       return `Test print simulated for non-network printer "${printerDef.name}".`;
   }
   
   if (!printerDef.ipAddress) {
       throw new Error('This function only supports network or OPOS printers with a valid IP address.');
   }
 
-  const networkDevice = new Network(printerDef.ipAddress);
+  // Correctly instantiate from the imported modules
+  const NetworkDevice = escposNetwork;
+  const ThermalPrinter = escpos.Printer;
+  
+  const networkDevice = new NetworkDevice(printerDef.ipAddress);
   const escposPrinter = new ThermalPrinter(networkDevice);
 
   return new Promise((resolve, reject) => {
