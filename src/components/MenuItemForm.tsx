@@ -76,7 +76,7 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
   const onSubmit = (values: FormValues) => {
     const mods = parseMods(values.availableMods);
     const fullItem: MenuItem = {
-      ...(item || { id: '', availableMods: [] }), // ensure imageHint is not lost if not in form
+      ...(item || { id: '', availableMods: [] }), // ensure imageHint is not in form
       ...values,
       description: values.description || '', // Ensure description is a string
       availableMods: mods,
@@ -96,7 +96,7 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
         </SheetHeader>
         <div className="flex-1 overflow-y-auto">
             <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-1">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-1" id="menu-item-form">
                 <FormField
                 control={form.control}
                 name="name"
@@ -192,7 +192,7 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
             <SheetClose asChild>
                 <Button type="button" variant="outline">Cancel</Button>
             </SheetClose>
-            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>Save Changes</Button>
+            <Button type="submit" form="menu-item-form">Save Changes</Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>
