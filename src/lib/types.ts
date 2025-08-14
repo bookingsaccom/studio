@@ -50,6 +50,11 @@ export interface User {
     role: UserRole;
 }
 
+export interface Floor {
+    id: string;
+    name: string;
+}
+
 export interface Table {
   id: string;
   number: number;
@@ -60,6 +65,7 @@ export interface Table {
   y: number;
   width: number;
   height: number;
+  floorId: string;
 }
 
 export type Permission = 

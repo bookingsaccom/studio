@@ -39,8 +39,8 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface TableFormProps {
-  table: Omit<Table, 'x' | 'y'> | null;
-  onSave: (data: Omit<Table, 'id' | 'x' | 'y'> & { id?: string }) => void;
+  table: Omit<Table, 'x' | 'y' | 'floorId'> | null;
+  onSave: (data: Omit<Table, 'id' | 'x' | 'y' | 'floorId'> & { id?: string }) => void;
   onOpenChange: (isOpen: boolean) => void;
 }
 
@@ -50,7 +50,7 @@ export default function TableForm({ table, onSave, onOpenChange }: TableFormProp
     defaultValues: {
       number: table?.number || undefined,
       name: table?.name || '',
-      capacity: table?.capacity || undefined,
+      capacity: table?.capacity || 4,
       shape: table?.shape || 'rectangle',
       width: table?.width || 96,
       height: table?.height || 64,
