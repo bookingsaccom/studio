@@ -15,6 +15,7 @@ import CustomizationDialog from '@/components/CustomizationDialog';
 import PaymentDialog from '@/components/PaymentDialog';
 import ParkSaleDialog from '@/components/ParkSaleDialog';
 import ParkedSalesDialog from '@/components/ParkedSalesDialog';
+import SendToKitchenDialog from '@/components/SendToKitchenDialog';
 
 
 type OrderState = {
@@ -94,6 +95,7 @@ export default function Home() {
   const [allMenuItems, setAllMenuItems] = useState<MenuItem[]>([]);
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const [isParkSaleDialogOpen, setIsParkSaleDialogOpen] = useState(false);
+  const [isKitchenDialogOpen, setIsKitchenDialogOpen] = useState(false);
   const [isParkedSalesDialogOpen, setIsParkedSalesDialogOpen] = useState(false);
   const [parkedSales, setParkedSales] = useState<Order[]>([]);
 
@@ -207,9 +209,22 @@ export default function Home() {
       toast({ variant: "destructive", title: "Cannot send an empty order to the kitchen."});
       return;
     }
-    // In a real app, you'd send the order to a kitchen display system here
+    setIsKitchenDialogOpen(true);
+  }
+
+  const handleConfirmSendToKitchen = (name: string) => {
+    const newParkedSale: Order = {
+        id: `parked-${Date.now()}`,
+        name,
+        createdAt: Date.now(),
+        items: orderState.items,
+        total: orderTotal,
+    };
+    addParkedSale(newParkedSale);
+    setParkedSales(getParkedSales());
     handleClearOrder();
-    toast({ title: "Sent to Kitchen", description: "The order has been sent to the kitchen." });
+    setIsKitchenDialogOpen(false);
+    toast({ title: "Sent to Kitchen", description: `Order for "${name}" has been sent.` });
   }
   
   const handleStartNewOrder = () => {
@@ -305,6 +320,12 @@ export default function Home() {
         <ParkSaleDialog
             onOpenChange={setIsParkSaleDialogOpen}
             onConfirm={handleConfirmParkSale}
+        />
+      )}
+      {isKitchenDialogOpen && (
+        <SendToKitchenDialog
+            onOpenChange={setIsKitchenDialogOpen}
+            onConfirm={handleConfirmSendToKitchen}
         />
       )}
       {isParkedSalesDialogOpen && (
