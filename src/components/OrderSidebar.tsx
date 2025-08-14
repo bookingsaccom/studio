@@ -4,7 +4,7 @@ import type { OrderItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { MinusCircle, PlusCircle, Settings2, Trash2 } from 'lucide-react';
+import { MinusCircle, PlusCircle, Settings2, Trash2, CreditCard, Archive, SendToBack } from 'lucide-react';
 import SuggestedUpsells from './SuggestedUpsells';
 
 interface OrderSidebarProps {
@@ -14,7 +14,9 @@ interface OrderSidebarProps {
   isSuggestionsLoading: boolean;
   onUpdateQuantity: (uniqueId: string, quantity: number) => void;
   onRemoveItem: (uniqueId: string) => void;
-  onPlaceOrder: () => void;
+  onPayNow: () => void;
+  onParkSale: () => void;
+  onSendToKitchen: () => void;
   onCustomize: (item: OrderItem) => void;
   onAddSuggestion: (suggestionName: string) => void;
 }
@@ -26,7 +28,9 @@ export default function OrderSidebar({
   isSuggestionsLoading,
   onUpdateQuantity,
   onRemoveItem,
-  onPlaceOrder,
+  onPayNow,
+  onParkSale,
+  onSendToKitchen,
   onCustomize,
   onAddSuggestion
 }: OrderSidebarProps) {
@@ -88,9 +92,17 @@ export default function OrderSidebar({
           <span>Total</span>
           <span>${total.toFixed(2)}</span>
         </div>
-        <Button className="w-full text-lg" size="lg" onClick={onPlaceOrder}>
-          Place Order
-        </Button>
+        <div className="grid grid-cols-3 gap-2">
+           <Button onClick={onParkSale} variant="outline">
+            <Archive className="mr-2 h-4 w-4" /> Park Sale
+           </Button>
+           <Button onClick={onSendToKitchen} variant="secondary">
+            <SendToBack className="mr-2 h-4 w-4" /> Send to Kitchen
+           </Button>
+           <Button onClick={onPayNow} className="col-span-3 text-lg" size="lg">
+             <CreditCard className="mr-2 h-5 w-5" /> Pay Now
+           </Button>
+        </div>
       </div>
     </div>
   );

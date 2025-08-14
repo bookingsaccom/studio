@@ -11,6 +11,8 @@ import MenuGrid from '@/components/MenuGrid';
 import OrderSidebar from '@/components/OrderSidebar';
 import OrderStatus from '@/components/OrderStatus';
 import CustomizationDialog from '@/components/CustomizationDialog';
+import PaymentDialog from '@/components/PaymentDialog';
+
 
 type OrderState = {
   items: OrderItem[];
@@ -20,7 +22,9 @@ type OrderAction =
   | { type: 'ADD_ITEM'; payload: MenuItem }
   | { type: 'REMOVE_ITEM'; payload: { uniqueId: string } }
   | { type: 'UPDATE_QUANTITY'; payload: { uniqueId: string; quantity: number } }
-  | { type: 'UPDATE_MODS'; payload: { uniqueId: string; mods: Modification[] } };
+  | { type: 'UPDATE_MODS'; payload: { uniqueId: string; mods: Modification[] } }
+  | { type: 'CLEAR_ORDER' };
+
 
 const initialOrderState: OrderState = {
   items: [],
@@ -68,6 +72,8 @@ function orderReducer(state: OrderState, action: OrderAction): OrderState {
         ),
       };
     }
+    case 'CLEAR_ORDER':
+        return { ...state, items: [] };
     default:
       return state;
   }
@@ -80,6 +86,7 @@ export default function Home() {
   const [isSuggestionsLoading, setIsSuggestionsLoading] = useState(false);
   const [customizingItem, setCustomizingItem] = useState<OrderItem | null>(null);
   const [allMenuItems, setAllMenuItems] = useState<MenuItem[]>([]);
+  const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
 
   useEffect(() => {
     setAllMenuItems(getMenuItems());
@@ -108,7 +115,7 @@ export default function Home() {
       }
     };
 
-    const debounce = setTimeout(fetchSuggestions, 500); // Reduced debounce time
+    const debounce = setTimeout(fetchSuggestions, 500);
     return () => clearTimeout(debounce);
   }, [orderState.items]);
 
@@ -133,6 +140,10 @@ export default function Home() {
   const handleRemoveItem = (uniqueId: string) => {
     dispatch({ type: 'REMOVE_ITEM', payload: { uniqueId } });
   };
+
+  const handleClearOrder = () => {
+    dispatch({ type: 'CLEAR_ORDER' });
+  }
   
   const handlePlaceOrder = () => {
     if (orderState.items.length === 0) {
@@ -149,12 +160,37 @@ export default function Home() {
       description: "Your order has been sent to the kitchen.",
     })
   };
+
+  const handlePayNow = () => {
+     if (orderState.items.length === 0) {
+      toast({ variant: "destructive", title: "Cannot process payment for an empty order."});
+      return;
+    }
+    setIsPaymentDialogOpen(true);
+  }
+
+  const handleParkSale = () => {
+    if (orderState.items.length === 0) {
+      toast({ variant: "destructive", title: "Cannot park an empty order."});
+      return;
+    }
+    // In a real app, you'd save the order state here
+    handleClearOrder();
+    toast({ title: "Sale Parked", description: "The current sale has been saved." });
+  }
+
+  const handleSendToKitchen = () => {
+    if (orderState.items.length === 0) {
+      toast({ variant: "destructive", title: "Cannot send an empty order to the kitchen."});
+      return;
+    }
+    // In a real app, you'd send the order to a kitchen display system here
+    handleClearOrder();
+    toast({ title: "Sent to Kitchen", description: "The order has been sent to the kitchen." });
+  }
   
   const handleStartNewOrder = () => {
-    // A bit of a hack to reset the order state by dispatching a remove action
-    // with a non-existent ID, relying on the filter to do the work.
-    // A dedicated 'RESET_ORDER' action would be cleaner.
-    orderState.items.forEach(item => dispatch({ type: 'REMOVE_ITEM', payload: { uniqueId: item.uniqueId } }));
+    handleClearOrder();
     setAppStatus('ordering');
   };
   
@@ -167,7 +203,6 @@ export default function Home() {
     if(existingItem) {
       dispatch({ type: 'UPDATE_MODS', payload: { uniqueId: item.uniqueId, mods } });
     } else {
-      // This is a new item being customized before being added to the order.
       const newItemWithMods: OrderItem = { ...item, selectedMods: mods, quantity: 1, uniqueId: item.uniqueId || `${item.id}-${Date.now()}` };
       dispatch({ type: 'ADD_ITEM', payload: newItemWithMods });
     }
@@ -198,7 +233,9 @@ export default function Home() {
                 isSuggestionsLoading={isSuggestionsLoading}
                 onUpdateQuantity={handleUpdateQuantity}
                 onRemoveItem={handleRemoveItem}
-                onPlaceOrder={handlePlaceOrder}
+                onPayNow={handlePayNow}
+                onParkSale={handleParkSale}
+                onSendToKitchen={handleSendToKitchen}
                 onCustomize={handleCustomize}
                 onAddSuggestion={handleSuggestionAdd}
               />
@@ -215,6 +252,16 @@ export default function Home() {
           item={customizingItem}
           onSave={handleCustomizationSave}
           onOpenChange={(isOpen) => !isOpen && setCustomizingItem(null)}
+        />
+      )}
+      {isPaymentDialogOpen && (
+        <PaymentDialog 
+            total={orderTotal}
+            onOpenChange={setIsPaymentDialogOpen}
+            onPaymentSuccess={() => {
+                setIsPaymentDialogOpen(false);
+                setAppStatus('order_placed');
+            }}
         />
       )}
     </div>
