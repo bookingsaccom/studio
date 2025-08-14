@@ -15,16 +15,22 @@ export type PrinterConnectionType = 'network' | 'bluetooth' | 'system';
 export interface Printer {
   id: string;
   name: string;
-  type: 'receipt' | 'kitchen' | 'bar';
+  type: 'receipt' | 'kitchen' | 'reports';
   connectionType: PrinterConnectionType;
   ipAddress?: string; // For network printers
+}
+
+export interface PrinterGroup {
+  id: string;
+  name: string;
+  printerIds: string[];
 }
 
 export interface Category {
   id: string;
   name: string;
   printToKitchen: boolean;
-  printerId?: string;
+  printerId?: string; // Can be a Printer ID or a PrinterGroup ID
 }
 
 export interface MenuItem {
@@ -51,7 +57,7 @@ export interface OrderItem extends MenuItem {
 }
 
 export interface Order {
-  id: string;
+  id:string;
   name: string; // To identify parked sales
   createdAt: number; // Timestamp
   items: OrderItem[];

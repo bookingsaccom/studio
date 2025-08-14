@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import type { Printer } from '@/lib/types';
-import { getPrinters, setPrinters as setGlobalPrinters } from '@/lib/printers';
+import type { Printer, PrinterGroup } from '@/lib/types';
+import { getPrinters, setPrinters as setGlobalPrinters, getPrinterGroups, deletePrinterGroup, addOrUpdatePrinterGroup } from '@/lib/printers';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PlusCircle, MoreHorizontal, PrinterIcon, Settings, CreditCard, ScanLine } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Printer as PrinterIcon, Settings, CreditCard, ScanLine, Trash2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,37 +21,46 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import PrinterForm from '@/components/PrinterForm';
+import PrinterGroupForm from '@/components/PrinterGroupForm';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function HardwarePage() {
   const [printers, setPrinters] = useState<Printer[]>([]);
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [printerGroups, setPrinterGroups] = useState<PrinterGroup[]>([]);
+
+  const [isPrinterFormOpen, setIsPrinterFormOpen] = useState(false);
   const [editingPrinter, setEditingPrinter] = useState<Printer | null>(null);
+  
+  const [isGroupFormOpen, setIsGroupFormOpen] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<PrinterGroup | null>(null);
+
   const { toast } = useToast();
 
   useEffect(() => {
     setPrinters(getPrinters());
+    setPrinterGroups(getPrinterGroups());
   }, []);
 
-  const handleAddNew = () => {
+  // Printer Handlers
+  const handleAddNewPrinter = () => {
     setEditingPrinter(null);
-    setIsFormOpen(true);
+    setIsPrinterFormOpen(true);
   };
 
-  const handleEdit = (printer: Printer) => {
+  const handleEditPrinter = (printer: Printer) => {
     setEditingPrinter(printer);
-    setIsFormOpen(true);
+    setIsPrinterFormOpen(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDeletePrinter = (id: string) => {
     const updatedPrinters = printers.filter((printer) => printer.id !== id);
     setPrinters(updatedPrinters);
     setGlobalPrinters(updatedPrinters);
     toast({ title: 'Printer Deleted', description: 'The printer has been removed.' });
   };
   
-  const handleSave = (printerData: Omit<Printer, 'id'> & { id?: string }) => {
+  const handleSavePrinter = (printerData: Omit<Printer, 'id'> & { id?: string }) => {
     let updatedPrinters;
     if (editingPrinter && printerData.id) {
       updatedPrinters = printers.map(p => p.id === printerData.id ? { ...p, ...printerData } as Printer : p);
@@ -60,10 +69,44 @@ export default function HardwarePage() {
     }
     setPrinters(updatedPrinters);
     setGlobalPrinters(updatedPrinters);
-    setIsFormOpen(false);
+    setIsPrinterFormOpen(false);
     setEditingPrinter(null);
     toast({ title: 'Printer Saved', description: 'The printer settings have been saved.' });
   };
+
+  // Group Handlers
+  const handleAddNewGroup = () => {
+    setEditingGroup(null);
+    setIsGroupFormOpen(true);
+  };
+
+  const handleEditGroup = (group: PrinterGroup) => {
+    setEditingGroup(group);
+    setIsGroupFormOpen(true);
+  };
+
+  const handleDeleteGroup = (id: string) => {
+    deletePrinterGroup(id);
+    setPrinterGroups(getPrinterGroups());
+    toast({ title: 'Printer Group Deleted' });
+  };
+
+  const handleSaveGroup = (groupData: Omit<PrinterGroup, 'id'> & { id?: string }) => {
+    addOrUpdatePrinterGroup(groupData);
+    setPrinterGroups(getPrinterGroups());
+    setIsGroupFormOpen(false);
+    setEditingGroup(null);
+    toast({ title: 'Printer Group Saved' });
+  };
+
+  const getPrinterNamesForGroup = (groupId: string): string => {
+    const group = printerGroups.find(g => g.id === groupId);
+    if (!group) return 'No printers';
+    return group.printerIds
+      .map(id => printers.find(p => p.id === id)?.name)
+      .filter(Boolean)
+      .join(', ') || 'No printers assigned';
+  }
 
   return (
     <div>
@@ -75,10 +118,10 @@ export default function HardwarePage() {
             <Card>
                 <CardHeader className="flex flex-row justify-between items-center">
                     <div>
-                        <CardTitle>Printers</CardTitle>
-                        <CardDescription>Add and configure your receipt and kitchen printers.</CardDescription>
+                        <CardTitle>Individual Printers</CardTitle>
+                        <CardDescription>Add and configure your physical receipt, kitchen, and report printers.</CardDescription>
                     </div>
-                    <Button onClick={handleAddNew}>
+                    <Button onClick={handleAddNewPrinter}>
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Add Printer
                     </Button>
@@ -120,15 +163,68 @@ export default function HardwarePage() {
                                     </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => handleEdit(printer)}>
+                                    <DropdownMenuItem onClick={() => handleEditPrinter(printer)}>
                                         Edit
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                         className="text-destructive"
-                                        onClick={() => handleDelete(printer.id)}
+                                        onClick={() => handleDeletePrinter(printer.id)}
                                     >
                                         Delete
                                     </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                            ))}
+                        </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader className="flex flex-row justify-between items-center">
+                    <div>
+                        <CardTitle>Printer Groups</CardTitle>
+                        <CardDescription>Group multiple printers together to print to all of them at once.</CardDescription>
+                    </div>
+                    <Button onClick={handleAddNewGroup}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add Group
+                    </Button>
+                </CardHeader>
+                <CardContent>
+                    <div className="border rounded-lg">
+                        <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Group Name</TableHead>
+                                <TableHead>Assigned Printers</TableHead>
+                                <TableHead><span className="sr-only">Actions</span></TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {printerGroups.map((group) => (
+                            <TableRow key={group.id}>
+                                <TableCell className="font-medium">{group.name}</TableCell>
+                                <TableCell className="text-muted-foreground text-xs">{getPrinterNamesForGroup(group.id)}</TableCell>
+                                <TableCell className="text-right">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className="h-8 w-8 p-0">
+                                        <span className="sr-only">Open menu</span>
+                                        <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem onClick={() => handleEditGroup(group)}>Edit</DropdownMenuItem>
+                                        <DropdownMenuItem
+                                            className="text-destructive"
+                                            onClick={() => handleDeleteGroup(group.id)}
+                                        >
+                                            Delete
+                                        </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                                 </TableCell>
@@ -162,11 +258,19 @@ export default function HardwarePage() {
             </div>
         </div>
 
-        {isFormOpen && (
+        {isPrinterFormOpen && (
             <PrinterForm
                 printer={editingPrinter}
-                onSave={handleSave}
-                onOpenChange={setIsFormOpen}
+                onSave={handleSavePrinter}
+                onOpenChange={setIsPrinterFormOpen}
+            />
+        )}
+        {isGroupFormOpen && (
+            <PrinterGroupForm
+                group={editingGroup}
+                allPrinters={printers}
+                onSave={handleSaveGroup}
+                onOpenChange={setIsGroupFormOpen}
             />
         )}
     </div>

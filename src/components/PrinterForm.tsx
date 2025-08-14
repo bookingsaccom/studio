@@ -29,7 +29,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
-  type: z.enum(['receipt', 'kitchen', 'bar']),
+  type: z.enum(['receipt', 'kitchen', 'reports']),
   connectionType: z.enum(['network', 'bluetooth', 'system']),
   ipAddress: z.string().optional(),
 }).refine(data => {
@@ -112,8 +112,8 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="kitchen">Kitchen</SelectItem>
-                          <SelectItem value="bar">Bar</SelectItem>
                           <SelectItem value="receipt">Receipt</SelectItem>
+                          <SelectItem value="reports">Reports</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />

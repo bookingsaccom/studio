@@ -3,8 +3,8 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import type { Category, Printer } from '@/lib/types';
-import { getPrinters } from '@/lib/printers';
+import type { Category, Printer, PrinterGroup } from '@/lib/types';
+import { getPrinters, getPrinterGroups } from '@/lib/printers';
 import React from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
 
 
 const formSchema = z.object({
@@ -46,9 +46,11 @@ interface CategoryFormProps {
 
 export default function CategoryForm({ category, onSave, onOpenChange }: CategoryFormProps) {
   const [printers, setPrinters] = React.useState<Printer[]>([]);
+  const [printerGroups, setPrinterGroups] = React.useState<PrinterGroup[]>([]);
 
   React.useEffect(() => {
     setPrinters(getPrinters());
+    setPrinterGroups(getPrinterGroups());
   }, []);
 
   const form = useForm<FormValues>({
@@ -98,20 +100,31 @@ export default function CategoryForm({ category, onSave, onOpenChange }: Categor
                     name="printerId"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Assigned Printer</FormLabel>
+                        <FormLabel>Assigned Printer / Group</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                             <SelectTrigger>
-                                <SelectValue placeholder="Select a printer" />
+                                <SelectValue placeholder="Select a printer or group" />
                             </SelectTrigger>
                             </FormControl>
                             <SelectContent>
                               <SelectItem value="">None</SelectItem>
-                            {printers.map((printer) => (
-                                <SelectItem key={printer.id} value={printer.id}>
-                                {printer.name} ({printer.type})
-                                </SelectItem>
-                            ))}
+                               <SelectGroup>
+                                <SelectLabel>Printer Groups</SelectLabel>
+                                {printerGroups.map((group) => (
+                                    <SelectItem key={group.id} value={group.id}>
+                                    {group.name}
+                                    </SelectItem>
+                                ))}
+                              </SelectGroup>
+                              <SelectGroup>
+                                <SelectLabel>Individual Printers</SelectLabel>
+                                {printers.map((printer) => (
+                                    <SelectItem key={printer.id} value={printer.id}>
+                                    {printer.name} ({printer.type})
+                                    </SelectItem>
+                                ))}
+                              </SelectGroup>
                             </SelectContent>
                         </Select>
                         <FormMessage />
