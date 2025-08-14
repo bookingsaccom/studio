@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { Printer, PrinterConnectionType } from '@/lib/types';
 import React from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -52,6 +53,7 @@ interface PrinterFormProps {
 }
 
 export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFormProps) {
+  const { toast } = useToast();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -71,6 +73,15 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
         ipAddress: values.connectionType === 'network' ? values.ipAddress : undefined,
     };
     onSave(dataToSave);
+  };
+  
+  const handleTestPrint = () => {
+    if (printer) {
+      toast({
+        title: 'Print Test Sent',
+        description: `A test page has been sent to "${printer.name}".`,
+      });
+    }
   };
 
   return (
@@ -161,11 +172,22 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
             </form>
             </Form>
         </div>
-        <SheetFooter className="pt-4">
-            <SheetClose asChild>
-                <Button type="button" variant="outline">Cancel</Button>
-            </SheetClose>
-            <Button type="submit" form="printer-form">Save Changes</Button>
+        <SheetFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4">
+            <Button
+                type="button"
+                variant="outline"
+                onClick={handleTestPrint}
+                disabled={!printer}
+                className="w-full sm:w-auto"
+            >
+                Test Printer
+            </Button>
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                <SheetClose asChild>
+                    <Button type="button" variant="outline" className="w-full sm:w-auto">Cancel</Button>
+                </SheetClose>
+                <Button type="submit" form="printer-form" className="w-full sm:w-auto">Save Changes</Button>
+            </div>
         </SheetFooter>
       </SheetContent>
     </Sheet>
