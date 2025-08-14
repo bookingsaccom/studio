@@ -76,7 +76,7 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
   const onSubmit = (values: FormValues) => {
     const mods = parseMods(values.availableMods);
     const fullItem: MenuItem = {
-      ...(item || { id: '', availableMods: [], imageHint: '' }), // ensure imageHint is not lost if not in form
+      ...(item || { id: '', availableMods: [] }), // ensure imageHint is not lost if not in form
       ...values,
       description: values.description || '', // Ensure description is a string
       availableMods: mods,
@@ -94,99 +94,101 @@ export default function MenuItemForm({ item, onSave, onOpenChange }: MenuItemFor
             {item ? 'Update the details of this menu item.' : 'Fill out the form to add a new item to the menu.'}
           </SheetDescription>
         </SheetHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 overflow-y-auto space-y-4 p-1">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description (Optional)</FormLabel>
-                  <FormControl>
-                    <Textarea {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="price"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Price</FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.01" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="category"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Category</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a category" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Coffee & Tea">Coffee & Tea</SelectItem>
-                      <SelectItem value="Bakery">Bakery</SelectItem>
-                      <SelectItem value="Sandwiches & Salads">Sandwiches & Salads</SelectItem>
-                      <SelectItem value="Specials">Specials</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
+        <div className="flex-1 overflow-y-auto">
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-1">
+                <FormField
                 control={form.control}
-                name="availableMods"
+                name="name"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Available Modifications</FormLabel>
+                    <FormLabel>Name</FormLabel>
                     <FormControl>
-                        <Textarea {...field} placeholder="e.g. Extra Shot:1.00, Oat Milk:0.75" />
+                        <Input {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
                 )}
                 />
-            <FormField
-              control={form.control}
-              name="imageUrl"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Image</FormLabel>
-                  <FormControl>
-                    <Input type="file" onChange={(e) => field.onChange(e.target.files ? URL.createObjectURL(e.target.files[0]) : '')} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </form>
-        </Form>
-        <SheetFooter>
+                <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Description (Optional)</FormLabel>
+                    <FormControl>
+                        <Textarea {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Price</FormLabel>
+                    <FormControl>
+                        <Input type="number" step="0.01" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="category"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Category</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        <SelectItem value="Coffee & Tea">Coffee & Tea</SelectItem>
+                        <SelectItem value="Bakery">Bakery</SelectItem>
+                        <SelectItem value="Sandwiches & Salads">Sandwiches & Salads</SelectItem>
+                        <SelectItem value="Specials">Specials</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                    control={form.control}
+                    name="availableMods"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Available Modifications</FormLabel>
+                        <FormControl>
+                            <Textarea {...field} placeholder="e.g. Extra Shot:1.00, Oat Milk:0.75" />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                control={form.control}
+                name="imageUrl"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Image</FormLabel>
+                    <FormControl>
+                        <Input type="file" onChange={(e) => field.onChange(e.target.files ? URL.createObjectURL(e.target.files[0]) : '')} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </form>
+            </Form>
+        </div>
+        <SheetFooter className="pt-4">
             <SheetClose asChild>
                 <Button type="button" variant="outline">Cancel</Button>
             </SheetClose>
