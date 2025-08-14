@@ -13,6 +13,7 @@ export interface ModifierGroup {
 export interface Category {
   id: string;
   name: string;
+  printToKitchen: boolean;
 }
 
 export interface MenuItem {

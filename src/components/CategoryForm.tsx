@@ -25,9 +25,11 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
+  printToKitchen: z.boolean(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -43,6 +45,7 @@ export default function CategoryForm({ category, onSave, onOpenChange }: Categor
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: category?.name || '',
+      printToKitchen: category?.printToKitchen ?? true,
     },
   });
 
@@ -65,7 +68,7 @@ export default function CategoryForm({ category, onSave, onOpenChange }: Categor
         </SheetHeader>
         <div className="flex-1 overflow-y-auto pr-4 py-6">
             <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-1" id="category-form">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-1" id="category-form">
                 <FormField
                 control={form.control}
                 name="name"
@@ -78,6 +81,25 @@ export default function CategoryForm({ category, onSave, onOpenChange }: Categor
                     <FormMessage />
                     </FormItem>
                 )}
+                />
+                <FormField
+                  control={form.control}
+                  name="printToKitchen"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>
+                          Print to Kitchen
+                        </FormLabel>
+                      </div>
+                    </FormItem>
+                  )}
                 />
             </form>
             </Form>

@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Check, X } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import CategoryForm from '@/components/CategoryForm';
+import { Badge } from '@/components/ui/badge';
 
 export default function CategoryManagementPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -76,6 +77,7 @@ export default function CategoryManagementPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
+              <TableHead>Print to Kitchen</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -85,6 +87,16 @@ export default function CategoryManagementPage() {
             {categories.map((category) => (
               <TableRow key={category.id}>
                 <TableCell className="font-medium">{category.name}</TableCell>
+                <TableCell>
+                  <Badge variant={category.printToKitchen ? 'default' : 'secondary'}>
+                    {category.printToKitchen ? (
+                      <Check className="mr-2 h-4 w-4" />
+                    ) : (
+                      <X className="mr-2 h-4 w-4" />
+                    )}
+                    {category.printToKitchen ? 'Yes' : 'No'}
+                  </Badge>
+                </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
