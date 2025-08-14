@@ -58,6 +58,8 @@ export interface Table {
   shape: 'rectangle' | 'circle';
   x: number;
   y: number;
+  width: number;
+  height: number;
 }
 
 export type Permission = 

@@ -32,6 +32,8 @@ const formSchema = z.object({
   name: z.string().optional(),
   capacity: z.coerce.number().int().min(1, 'Capacity must be at least 1'),
   shape: z.enum(['rectangle', 'circle']),
+  width: z.coerce.number().int().min(20, 'Width must be at least 20'),
+  height: z.coerce.number().int().min(20, 'Height must be at least 20'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -50,6 +52,8 @@ export default function TableForm({ table, onSave, onOpenChange }: TableFormProp
       name: table?.name || '',
       capacity: table?.capacity || undefined,
       shape: table?.shape || 'rectangle',
+      width: table?.width || 96,
+      height: table?.height || 64,
     },
   });
 
@@ -129,6 +133,34 @@ export default function TableForm({ table, onSave, onOpenChange }: TableFormProp
                     </FormItem>
                   )}
                 />
+                 <div className="grid grid-cols-2 gap-4">
+                     <FormField
+                        control={form.control}
+                        name="width"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Width (px)</FormLabel>
+                            <FormControl>
+                                <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="height"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Height (px)</FormLabel>
+                            <FormControl>
+                                <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                 </div>
             </form>
             </Form>
         </div>

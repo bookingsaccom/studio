@@ -6,7 +6,7 @@ import type { Table as TableType } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Armchair } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,7 +52,7 @@ export default function FloorPlanPage() {
     if (editingTable && tableData.id) {
       updatedTables = tables.map(t => t.id === tableData.id ? { ...t, ...tableData } : t);
     } else {
-      updatedTables = [...tables, { ...tableData, id: `tbl-${Date.now()}`, x: 10, y: 10 } as TableType];
+      updatedTables = [...tables, { ...tableData, id: `tbl-${Date.now()}`, x: 10, y: 10, width: 96, height: 64 } as TableType];
     }
     setTables(updatedTables);
     setGlobalTables(updatedTables);
@@ -93,6 +93,33 @@ export default function FloorPlanPage() {
         toast({ title: 'Layout Updated', description: 'Table position has been saved.'});
     }
   };
+  
+  const getSeatPositions = (table: TableType) => {
+    const seats = [];
+    const { capacity, shape, width, height } = table;
+    
+    if (shape === 'rectangle') {
+      const topBottomSeats = Math.ceil(capacity / 2);
+      const sideSeats = Math.floor((capacity - topBottomSeats*2) / 2)
+      
+      for(let i=0; i < topBottomSeats; i++) {
+          // Top seats
+          seats.push({ top: -18, left: (width / (topBottomSeats + 1)) * (i + 1) - 8});
+          // Bottom seats
+          seats.push({ bottom: -18, left: (width / (topBottomSeats + 1)) * (i + 1) - 8});
+      }
+    } else { // Circle
+      for (let i = 0; i < capacity; i++) {
+        const angle = (i / capacity) * 2 * Math.PI;
+        const radius = Math.max(width, height) / 2 + 12;
+        seats.push({
+          top: radius * Math.sin(angle) + height / 2 - 8,
+          left: radius * Math.cos(angle) + width / 2 - 8,
+        });
+      }
+    }
+    return seats;
+  }
 
   return (
     <div>
@@ -122,43 +149,47 @@ export default function FloorPlanPage() {
             onMouseLeave={handleMouseUp}
           >
             {tables.map((table) => (
-              <div
-                key={table.id}
-                onMouseDown={(e) => handleMouseDown(e, table)}
-                className={cn(
-                  'absolute flex flex-col items-center justify-center bg-card border shadow-md transition-shadow cursor-grab',
-                  'hover:shadow-xl hover:border-primary',
-                  table.shape === 'rectangle' ? 'w-24 h-16 rounded-lg' : 'w-20 h-20 rounded-full',
-                   draggingTable?.id === table.id && 'shadow-2xl scale-105 cursor-grabbing z-10'
-                )}
-                style={{
-                  left: `${table.x}px`,
-                  top: `${table.y}px`,
-                }}
-              >
-                <div className="font-bold text-lg">{table.number}</div>
-                <div className="text-xs text-muted-foreground">
-                  {table.name || `Cap: ${table.capacity}`}
-                </div>
-                <div className="absolute top-1 right-1">
-                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-6 w-6 p-0 opacity-50 hover:opacity-100">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleEdit(table)}>
-                            Edit Details
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-destructive"
-                            onClick={() => handleDelete(table.id)}
-                          >
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+              <div key={table.id} style={{ left: `${table.x}px`, top: `${table.y}px` }} className="absolute">
+                 {getSeatPositions(table).map((pos, index) => (
+                    <Armchair key={index} className="h-5 w-5 absolute text-muted-foreground" style={{ ...pos }}/>
+                ))}
+                <div
+                  onMouseDown={(e) => handleMouseDown(e, table)}
+                  className={cn(
+                    'relative group flex flex-col items-center justify-center bg-card border shadow-md transition-shadow cursor-grab',
+                    'hover:shadow-xl hover:border-primary',
+                    table.shape === 'rectangle' ? 'rounded-lg' : 'rounded-full',
+                    draggingTable?.id === table.id && 'shadow-2xl scale-105 cursor-grabbing z-10'
+                  )}
+                  style={{
+                    width: `${table.width}px`,
+                    height: `${table.height}px`,
+                  }}
+                >
+                  <div className="font-bold text-lg">{table.number}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {table.name || `Cap: ${table.capacity}`}
+                  </div>
+                  <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-6 w-6 p-0">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEdit(table)}>
+                              Edit Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-destructive"
+                              onClick={() => handleDelete(table.id)}
+                            >
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                  </div>
                 </div>
               </div>
             ))}
