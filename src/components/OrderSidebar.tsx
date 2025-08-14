@@ -92,14 +92,16 @@ export default function OrderSidebar({
           <span>Total</span>
           <span>${total.toFixed(2)}</span>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-           <Button onClick={onParkSale} variant="outline" className="flex-1">
-            <Archive className="mr-2 h-4 w-4" /> Park Sale
-           </Button>
-           <Button onClick={onSendToKitchen} variant="secondary" className="flex-1">
-            <SendToBack className="mr-2 h-4 w-4" /> Send to Kitchen
-           </Button>
-           <Button onClick={onPayNow} className="col-span-3 text-lg" size="lg">
+        <div className="space-y-2">
+           <div className="grid grid-cols-2 gap-2">
+              <Button onClick={onParkSale} variant="outline" className="flex-1">
+                <Archive className="mr-2 h-4 w-4" /> Park Sale
+              </Button>
+              <Button onClick={onSendToKitchen} variant="secondary" className="flex-1">
+                <SendToBack className="mr-2 h-4 w-4" /> Send to Kitchen
+              </Button>
+           </div>
+           <Button onClick={onPayNow} className="w-full text-lg" size="lg">
              <CreditCard className="mr-2 h-5 w-5" /> Pay Now
            </Button>
         </div>
