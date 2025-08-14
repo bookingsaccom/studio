@@ -2,19 +2,11 @@
 'use server';
 
 import type { Printer } from './types';
-import { Network, ThermalPrinter } from 'escpos-network';
 import escpos from 'escpos';
 
-// Promisify the escpos printer functions
-const p = (printer: escpos.Printer) => {
-    const originalFn = printer.flush.bind(printer);
-    return () => new Promise<void>((resolve, reject) => {
-        originalFn((err) => {
-            if (err) reject(err);
-            else resolve();
-        });
-    });
-};
+// Adjusted imports for escpos-network
+const { Network, ThermalPrinter } = require('escpos-network');
+
 
 /**
  * Sends a test print job to a specified ESC/POS network printer.
@@ -32,7 +24,7 @@ export async function sendTestPrint(printer: Printer): Promise<string> {
   const escposPrinter = new ThermalPrinter(device);
 
   return new Promise((resolve, reject) => {
-      device.open(async (error) => {
+      device.open(async (error: any) => {
         if (error) {
             console.error('Error opening network connection:', error);
             reject(new Error(`Failed to connect to printer at ${printer.ipAddress}. Make sure it's online and accessible.`));
@@ -57,7 +49,7 @@ export async function sendTestPrint(printer: Printer): Promise<string> {
                 .cut();
             
             await new Promise<void>((res, rej) => {
-                escposPrinter.execute((err) => {
+                escposPrinter.execute((err: any) => {
                     if (err) {
                         rej(err);
                     } else {
