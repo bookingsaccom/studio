@@ -2,7 +2,7 @@
 
 import { suggestUpsells } from '@/ai/flows/suggest-upsells';
 import type { SuggestUpsellsInput } from '@/ai/flows/suggest-upsells';
-import { menuItems } from '@/lib/data';
+import { getMenuItems } from '@/lib/data';
 
 export async function getUpsellSuggestions(
   orderItems: string[]
@@ -12,6 +12,7 @@ export async function getUpsellSuggestions(
   }
 
   try {
+    const menuItems = getMenuItems();
     const input: SuggestUpsellsInput = {
       orderItems,
       menuItems: menuItems.map(item => `${item.name}: ${item.description}`),

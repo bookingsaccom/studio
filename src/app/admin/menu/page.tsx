@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { menuItems as initialMenuItems, setMenuItems as setGlobalMenuItems } from '@/lib/data';
+import { useState, useEffect } from 'react';
+import { getMenuItems, setMenuItems as setGlobalMenuItems } from '@/lib/data';
 import type { MenuItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,9 +23,13 @@ import Image from 'next/image';
 import MenuItemForm from '@/components/MenuItemForm';
 
 export default function MenuManagementPage() {
-  const [menuItems, setMenuItems] = useState<MenuItem[]>(initialMenuItems);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+
+  useEffect(() => {
+    setMenuItems(getMenuItems());
+  }, []);
 
   const handleAddNew = () => {
     setEditingItem(null);
@@ -45,7 +49,7 @@ export default function MenuManagementPage() {
   
   const handleSave = (itemData: MenuItem) => {
     let updatedItems;
-    if (editingItem) {
+    if (editingItem && itemData.id) {
       // Update existing item
       updatedItems = menuItems.map(item => item.id === itemData.id ? itemData : item);
     } else {

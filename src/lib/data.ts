@@ -1,6 +1,6 @@
 import type { MenuItem } from './types';
 
-let items: MenuItem[] = [
+let menuItems: MenuItem[] = [
   {
     id: 'coffee-1',
     name: 'Espresso',
@@ -137,8 +137,11 @@ let items: MenuItem[] = [
   },
 ];
 
-export const menuItems: MenuItem[] = items;
+// This function now returns a copy of the current menu items array
+export function getMenuItems(): MenuItem[] {
+    return [...menuItems];
+}
 
 export function setMenuItems(newItems: MenuItem[]) {
-    items = newItems;
+    menuItems = newItems;
 }

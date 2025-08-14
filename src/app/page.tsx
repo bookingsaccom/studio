@@ -2,7 +2,7 @@
 
 import React, { useState, useReducer, useEffect, useMemo } from 'react';
 import type { OrderItem, MenuItem, Modification } from '@/lib/types';
-import { menuItems as allMenuItems } from '@/lib/data';
+import { getMenuItems } from '@/lib/data';
 import { getUpsellSuggestions } from '@/app/actions';
 import { useToast } from "@/hooks/use-toast"
 
@@ -79,6 +79,12 @@ export default function Home() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isSuggestionsLoading, setIsSuggestionsLoading] = useState(false);
   const [customizingItem, setCustomizingItem] = useState<OrderItem | null>(null);
+  const [allMenuItems, setAllMenuItems] = useState<MenuItem[]>([]);
+
+  useEffect(() => {
+    setAllMenuItems(getMenuItems());
+  }, []);
+
 
   const { toast } = useToast();
 
@@ -178,7 +184,7 @@ export default function Home() {
   return (
     <div className="flex flex-col h-screen bg-background font-body text-foreground">
       <Header />
-      <main className="flex flex-1 flex-col md:flex-row">
+      <main className="flex flex-1 flex-col md:flex-row overflow-hidden">
         {appStatus === 'ordering' ? (
           <>
             <div className="flex-1 overflow-y-auto p-4 md:p-6">
