@@ -4,7 +4,7 @@ const PRINTERS_STORAGE_KEY = 'vendetta-pos-printers';
 const GROUPS_STORAGE_KEY = 'vendetta-pos-printer-groups';
 
 const defaultPrinters: Printer[] = [
-    { id: 'printer-receipt', name: 'Front Counter Receipt', type: 'receipt', connectionType: 'network', ipAddress: '192.168.1.10' },
+    { id: 'printer-receipt', name: 'Front Counter Receipt', type: 'receipt', connectionType: 'network', ipAddress: '192.168.0.31' },
     { id: 'printer-kitchen', name: 'Main Kitchen', type: 'kitchen', connectionType: 'network', ipAddress: '192.168.1.11' },
     { id: 'printer-kitchen-2', name: 'Grill Station', type: 'kitchen', connectionType: 'network', ipAddress: '192.168.1.12' },
     { id: 'printer-bar', name: 'Bar', type: 'kitchen', connectionType: 'system' },

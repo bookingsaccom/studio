@@ -6,6 +6,7 @@ import * as z from 'zod';
 import type { Printer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { sendTestPrint } from '@/lib/printing';
+import { pingPrinter } from '@/app/actions';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +28,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useState } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -54,6 +56,7 @@ interface PrinterFormProps {
 
 export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFormProps) {
   const { toast } = useToast();
+  const [isPinging, setIsPinging] = useState(false);
   
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -74,6 +77,23 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
         ipAddress: values.connectionType === 'network' ? values.ipAddress : undefined,
     };
     onSave(dataToSave);
+  };
+
+  const handlePing = async () => {
+    const ipAddress = form.getValues('ipAddress');
+    if (!ipAddress) {
+        toast({ variant: 'destructive', title: 'IP Address Missing', description: 'Please enter an IP address to ping.' });
+        return;
+    }
+    setIsPinging(true);
+    toast({ title: 'Pinging...', description: `Pinging printer at ${ipAddress}` });
+    const result = await pingPrinter(ipAddress);
+    setIsPinging(false);
+    toast({
+        variant: result.success ? 'default' : 'destructive',
+        title: result.success ? 'Ping Successful' : 'Ping Failed',
+        description: result.message,
+    });
   };
   
   const handleTestPrint = async () => {
@@ -235,14 +255,25 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
             </Form>
         </div>
         <SheetFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4">
-            <Button
-                type="button"
-                variant="outline"
-                onClick={handleTestPrint}
-                className="w-full sm:w-auto"
-            >
-                Test Printer
-            </Button>
+             <div className="flex flex-col sm:flex-row gap-2">
+                 {connectionType === 'network' && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handlePing}
+                        disabled={isPinging}
+                    >
+                        {isPinging ? 'Pinging...' : 'Ping Printer'}
+                    </Button>
+                 )}
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleTestPrint}
+                >
+                    Test Printer
+                </Button>
+            </div>
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
                 <SheetClose asChild>
                     <Button type="button" variant="outline" className="w-full sm:w-auto">Cancel</Button>
