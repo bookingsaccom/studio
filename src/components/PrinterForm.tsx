@@ -6,6 +6,7 @@ import * as z from 'zod';
 import type { Printer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import React from 'react';
+import { pingPrinter, testNetworkPrint } from '@/app/actions';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -28,7 +29,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
+import { Terminal, Loader2 } from 'lucide-react';
 
 
 const formSchema = z.object({
@@ -57,7 +58,8 @@ interface PrinterFormProps {
 
 export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFormProps) {
   const { toast } = useToast();
-  const testPrintRef = React.useRef<HTMLDivElement>(null);
+  const [isPinging, setIsPinging] = React.useState(false);
+  const [isTesting, setIsTesting] = React.useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -83,23 +85,24 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
   const handleTestPrint = async () => {
     const isValid = await form.trigger();
     if (!isValid) return;
+    
+    const currentValues = form.getValues();
+    const printerData = { ...currentValues, id: printer?.id || 'test' } as Printer;
+
 
     if (connectionType === 'system' || connectionType === 'bluetooth') {
         toast({ title: 'Opening Print Dialog', description: 'Please select your printer from the system dialog.' });
         
         const getPrintContent = () => {
-          const currentValues = form.getValues();
-          const printerInfo = { ...currentValues, id: 'test', name: currentValues.name, type: currentValues.type, connectionType: currentValues.connectionType, ipAddress: currentValues.ipAddress } as Printer;
-          
           return `
             <html>
                 <head><title>Test Print</title></head>
                 <body style="font-family: monospace; font-size: 12px; margin: 20px;">
                     <h2 style="text-align: center; font-size: 1.2em; margin-bottom: 10px;">Test Print</h2>
-                    <p><strong>Printer:</strong> ${printerInfo.name}</p>
-                    <p><strong>Type:</strong> ${printerInfo.type}</p>
-                    <p><strong>Connection:</strong> ${printerInfo.connectionType}</p>
-                    ${printerInfo.ipAddress ? `<p><strong>IP:</strong> ${printerInfo.ipAddress}</p>` : ''}
+                    <p><strong>Printer:</strong> ${printerData.name}</p>
+                    <p><strong>Type:</strong> ${printerData.type}</p>
+                    <p><strong>Connection:</strong> ${printerData.connectionType}</p>
+                    ${printerData.ipAddress ? `<p><strong>IP:</strong> ${printerData.ipAddress}</p>` : ''}
                     <hr style="border: none; border-top: 1px dashed black; margin: 10px 0;" />
                     <p>This is a test print from Vendetta POS.</p>
                     <p>Sent at: ${new Date().toLocaleString()}</p>
@@ -129,13 +132,32 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
         }, 1000);
 
     } else { // 'network'
+        setIsTesting(true);
+        const result = await testNetworkPrint(printerData);
         toast({
-            variant: 'destructive',
-            title: 'Feature Not Available',
-            description: "Direct network printing requires a bridge service which is not yet implemented.",
+            title: result.success ? 'Print Sent' : 'Print Failed',
+            description: result.message,
+            variant: result.success ? 'default' : 'destructive'
         });
+        setIsTesting(false);
     }
   };
+
+  const handlePing = async () => {
+      const ip = form.getValues('ipAddress');
+      if (!ip) {
+          toast({ variant: 'destructive', title: 'IP Address required.'});
+          return;
+      }
+      setIsPinging(true);
+      const result = await pingPrinter(ip);
+      toast({
+          title: result.success ? 'Ping Successful' : 'Ping Failed',
+          description: result.message,
+          variant: result.success ? 'default' : 'destructive'
+      });
+      setIsPinging(false);
+  }
 
   return (
     <Sheet open={true} onOpenChange={onOpenChange}>
@@ -224,9 +246,9 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                     />
                     <Alert>
                         <Terminal className="h-4 w-4" />
-                        <AlertTitle>Network Printing</AlertTitle>
+                        <AlertTitle>Network Printing requires a Local Deployment</AlertTitle>
                         <AlertDescription>
-                            Direct network printing requires a local bridge service to connect the browser to your network printers. This feature is coming soon.
+                            Pinging and printing to a local network IP address will only work if this application is running on a server on your local network. It will fail in this cloud-hosted environment.
                         </AlertDescription>
                     </Alert>
                   </>
@@ -236,11 +258,24 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
         </div>
         <SheetFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4">
             <div className="flex flex-col sm:flex-row gap-2">
+                {connectionType === 'network' && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handlePing}
+                        disabled={isPinging}
+                    >
+                         {isPinging && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Ping Printer
+                    </Button>
+                )}
                 <Button
                     type="button"
                     variant="outline"
                     onClick={handleTestPrint}
+                    disabled={isTesting}
                 >
+                     {isTesting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Test Printer
                 </Button>
             </div>
