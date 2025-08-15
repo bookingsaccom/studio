@@ -55,7 +55,7 @@ interface PrinterFormProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
-const TestPrintComponent = React.forwardRef<HTMLDivElement, { printer: Printer }>(({ printer }, ref) => {
+const TestPrintComponent = React.forwardRef<HTMLDivElement, { printer: Printer | FormValues }>(({ printer }, ref) => {
     return (
         <div ref={ref} className="p-4 font-mono text-xs">
             <h2 className="text-center font-bold text-lg mb-2">Test Print</h2>
@@ -102,9 +102,10 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
   };
   
   const handleTestPrint = async () => {
+    const isValid = await form.trigger();
+    if (!isValid) return;
+
     const currentValues = form.getValues();
-    if (!form.trigger()) return; // Trigger validation
-    
     const printerDataForTest: Printer = {
         id: printer?.id || `printer-${Date.now()}`,
         ...currentValues,
