@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { Printer } from '@/lib/types';
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { sendTestPrint } from '@/lib/printing';
 import { useReactToPrint } from 'react-to-print';
@@ -75,6 +75,7 @@ TestPrintComponent.displayName = 'TestPrintComponent';
 export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFormProps) {
   const { toast } = useToast();
   const testPrintRef = useRef<HTMLDivElement>(null);
+  const [isPrinting, setIsPrinting] = useState(false);
   
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -90,7 +91,14 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
 
   const handlePrint = useReactToPrint({
       content: () => testPrintRef.current,
+      onAfterPrint: () => setIsPrinting(false),
   });
+
+  useEffect(() => {
+    if (isPrinting) {
+      handlePrint();
+    }
+  }, [isPrinting, handlePrint]);
 
   const onSubmit = (values: FormValues) => {
     const dataToSave = {
@@ -113,7 +121,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
 
     if (printerDataForTest.connectionType === 'system' || printerDataForTest.connectionType === 'bluetooth') {
         toast({ title: 'Opening Print Dialog', description: 'Please select your printer from the system dialog.' });
-        handlePrint();
+        setIsPrinting(true);
     } else { // 'network' or 'opos'
         toast({
             title: 'Sending Test Print...',
@@ -224,9 +232,11 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
             </form>
             </Form>
         </div>
-        <div style={{ display: 'none' }}>
-           <TestPrintComponent ref={testPrintRef} printer={{id: '', ...form.getValues()}} />
-        </div>
+        {isPrinting && (
+           <div style={{ display: 'none' }}>
+              <TestPrintComponent ref={testPrintRef} printer={{id: '', ...form.getValues()}} />
+           </div>
+        )}
         <SheetFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4">
             <Button
                 type="button"
