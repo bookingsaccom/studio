@@ -3,7 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import type { Printer, PrinterConnectionType } from '@/lib/types';
+import type { Printer } from '@/lib/types';
 import React, { useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { sendTestPrint } from '@/lib/printing';
@@ -103,6 +103,8 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
   
   const handleTestPrint = async () => {
     const currentValues = form.getValues();
+    if (!form.trigger()) return; // Trigger validation
+    
     const printerDataForTest: Printer = {
         id: printer?.id || `printer-${Date.now()}`,
         ...currentValues,
@@ -229,7 +231,6 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                 type="button"
                 variant="outline"
                 onClick={handleTestPrint}
-                disabled={!form.formState.isValid}
                 className="w-full sm:w-auto"
             >
                 Test Printer
