@@ -7,4 +7,3 @@ runConfig:
   maxInstances: 1
   # Set the request timeout to 120 seconds to allow for longer operations like printing.
   timeoutSeconds: 120
-
