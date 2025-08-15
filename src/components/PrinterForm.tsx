@@ -4,11 +4,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { Printer } from '@/lib/types';
-import React, { useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { sendTestPrint } from '@/lib/printing';
-import { useReactToPrint } from 'react-to-print';
-
 
 import { Button } from '@/components/ui/button';
 import {
@@ -55,26 +52,8 @@ interface PrinterFormProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
-const TestPrintComponent = React.forwardRef<HTMLDivElement, { printer: Printer | FormValues }>(({ printer }, ref) => {
-    return (
-        <div ref={ref} className="p-4 font-mono text-xs">
-            <h2 className="text-center font-bold text-lg mb-2">Test Print</h2>
-            <p><strong>Printer:</strong> {printer.name}</p>
-            <p><strong>Type:</strong> {printer.type}</p>
-            <p><strong>Connection:</strong> {printer.connectionType}</p>
-            {printer.ipAddress && <p><strong>IP:</strong> {printer.ipAddress}</p>}
-            <hr className="my-2 border-dashed" />
-            <p>This is a test print from Vendetta POS.</p>
-            <p>Sent at: {new Date().toLocaleString()}</p>
-        </div>
-    );
-});
-TestPrintComponent.displayName = 'TestPrintComponent';
-
-
 export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFormProps) {
   const { toast } = useToast();
-  const testPrintRef = useRef<HTMLDivElement>(null);
   
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -87,10 +66,6 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
   });
 
   const connectionType = form.watch('connectionType');
-
-  const handlePrint = useReactToPrint({
-      content: () => testPrintRef.current,
-  });
 
   const onSubmit = (values: FormValues) => {
     const dataToSave = {
@@ -113,7 +88,43 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
 
     if (printerDataForTest.connectionType === 'system' || printerDataForTest.connectionType === 'bluetooth') {
         toast({ title: 'Opening Print Dialog', description: 'Please select your printer from the system dialog.' });
-        handlePrint();
+        
+        const getPrintContent = (printerInfo: Printer) => `
+            <html>
+                <head><title>Test Print</title></head>
+                <body style="font-family: monospace; font-size: 12px; margin: 20px;">
+                    <h2 style="text-align: center; font-size: 1.2em; margin-bottom: 10px;">Test Print</h2>
+                    <p><strong>Printer:</strong> ${printerInfo.name}</p>
+                    <p><strong>Type:</strong> ${printerInfo.type}</p>
+                    <p><strong>Connection:</strong> ${printerInfo.connectionType}</p>
+                    ${printerInfo.ipAddress ? `<p><strong>IP:</strong> ${printerInfo.ipAddress}</p>` : ''}
+                    <hr style="border: none; border-top: 1px dashed black; margin: 10px 0;" />
+                    <p>This is a test print from Vendetta POS.</p>
+                    <p>Sent at: ${new Date().toLocaleString()}</p>
+                </body>
+            </html>`;
+
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'absolute';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentWindow?.document;
+        if (doc) {
+            doc.open();
+            doc.write(getPrintContent(printerDataForTest));
+            doc.close();
+            iframe.contentWindow?.focus();
+            iframe.contentWindow?.print();
+        }
+
+        // Clean up the iframe after a delay
+        setTimeout(() => {
+            document.body.removeChild(iframe);
+        }, 1000);
+
     } else { // 'network' or 'opos'
         toast({
             title: 'Sending Test Print...',
@@ -223,9 +234,6 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                 )}
             </form>
             </Form>
-        </div>
-        <div style={{ display: 'none' }}>
-            <TestPrintComponent ref={testPrintRef} printer={{id: '', ...form.getValues()}} />
         </div>
         <SheetFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4">
             <Button
