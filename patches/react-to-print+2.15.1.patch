@@ -1,0 +1,23 @@
+diff --git a/node_modules/react-to-print/lib/index.js b/node_modules/react-to-print/lib/index.js
+index 72e11f0..a23347f 100644
+--- a/node_modules/react-to-print/lib/index.js
++++ b/node_modules/react-to-print/lib/index.js
+@@ -107,17 +107,7 @@
+      * an `iframe` and then calling `print()` on it.
+      */
+     handlePrint() {
+-        this.log("handlePrint");
+-        const "content" = this.props;
+-        const contentEl = content();
+-
+-        if (contentEl === undefined) {
+-            this.log("handlePrint", "No content resulting from the `content` prop. Quitting `handlePrint`");
+-            return;
+-        }
+-
+-        const printIframe = _reactDom.default.findDOMNode(this.iframe.current);
+-
++        const printIframe = this.iframe.current;
+         // Why `setTimeout` is needed: https://github.com/gregnb/react-to-print/issues/174
+         setTimeout(() => {
+             this.log("handlePrint", "Printing");
