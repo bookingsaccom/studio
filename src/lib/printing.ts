@@ -15,13 +15,13 @@ const escposNetwork = require('escpos-network');
 export async function sendTestPrint(printerDef: Printer): Promise<string> {
   console.log('Attempting to send test print to:', printerDef);
 
-  if (printerDef.connectionType !== 'network' && printerDef.connectionType !== 'opos') {
+  if (printerDef.connectionType !== 'network') {
     console.log(`Simulating test print for ${printerDef.connectionType} printer: ${printerDef.name}`);
     return `Test print simulated for non-network printer "${printerDef.name}".`;
   }
   
   if (!printerDef.ipAddress) {
-    throw new Error('This function only supports network or OPOS printers with a valid IP address.');
+    throw new Error('This function only supports network printers with a valid IP address.');
   }
 
   const device = new escposNetwork(printerDef.ipAddress);

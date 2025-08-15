@@ -31,15 +31,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   type: z.enum(['receipt', 'kitchen', 'reports']),
-  connectionType: z.enum(['network', 'bluetooth', 'system', 'opos']),
+  connectionType: z.enum(['network', 'bluetooth', 'system']),
   ipAddress: z.string().optional(),
 }).refine(data => {
-    if (data.connectionType === 'network' || data.connectionType === 'opos') {
+    if (data.connectionType === 'network') {
         return z.string().ip({ version: 'v4', message: "Invalid IP address" }).safeParse(data.ipAddress).success;
     }
     return true;
 }, {
-    message: 'A valid IP address is required for Network or OPOS printers',
+    message: 'A valid IP address is required for Network printers',
     path: ['ipAddress'],
 });
 
@@ -71,7 +71,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
     const dataToSave = {
         id: printer?.id,
         ...values,
-        ipAddress: (values.connectionType === 'network' || values.connectionType === 'opos') ? values.ipAddress : undefined,
+        ipAddress: values.connectionType === 'network' ? values.ipAddress : undefined,
     };
     onSave(dataToSave);
   };
@@ -125,7 +125,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
             document.body.removeChild(iframe);
         }, 1000);
 
-    } else { // 'network' or 'opos'
+    } else { // 'network'
         toast({
             title: 'Sending Test Print...',
             description: `Sending a test page to "${printerDataForTest.name}".`,
@@ -207,7 +207,6 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="network">Network (IP)</SelectItem>
-                          <SelectItem value="opos">OPOS</SelectItem>
                           <SelectItem value="system">System</SelectItem>
                           <SelectItem value="bluetooth">Bluetooth</SelectItem>
                         </SelectContent>
@@ -217,7 +216,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                   )}
                 />
 
-                {(connectionType === 'network' || connectionType === 'opos') && (
+                {connectionType === 'network' && (
                     <FormField
                         control={form.control}
                         name="ipAddress"

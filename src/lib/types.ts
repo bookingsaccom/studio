@@ -10,7 +10,7 @@ export interface ModifierGroup {
   options: Modification[];
 }
 
-export type PrinterConnectionType = 'network' | 'bluetooth' | 'system' | 'opos';
+export type PrinterConnectionType = 'network' | 'bluetooth' | 'system';
 
 export interface Printer {
   id: string;
