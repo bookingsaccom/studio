@@ -1,6 +1,8 @@
 import type { ModifierGroup } from './types';
 
-let modifierGroups: ModifierGroup[] = [
+const STORAGE_KEY = 'vendetta-pos-modifiers';
+
+const defaultModifierGroups: ModifierGroup[] = [
   {
     id: 'mod-group-espresso',
     name: 'Espresso Options',
@@ -65,10 +67,31 @@ let modifierGroups: ModifierGroup[] = [
   }
 ];
 
+function getStoredModifierGroups(): ModifierGroup[] {
+  if (typeof window === 'undefined') {
+    return defaultModifierGroups;
+  }
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch (e) {
+      console.error("Failed to parse modifier groups from localStorage", e);
+      return defaultModifierGroups;
+    }
+  }
+  return defaultModifierGroups;
+}
+
+let modifierGroups: ModifierGroup[] = getStoredModifierGroups();
+
 export function getModifierGroups(): ModifierGroup[] {
     return [...modifierGroups];
 }
 
 export function setModifierGroups(newGroups: ModifierGroup[]) {
     modifierGroups = newGroups;
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(modifierGroups));
+    }
 }

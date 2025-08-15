@@ -1,11 +1,14 @@
 import type { Table, Floor } from './types';
 
-let floors: Floor[] = [
+const FLOORS_STORAGE_KEY = 'vendetta-pos-floors';
+const TABLES_STORAGE_KEY = 'vendetta-pos-tables';
+
+const defaultFloors: Floor[] = [
     { id: 'floor-1', name: 'Main Dining Room' },
     { id: 'floor-2', name: 'Patio' },
 ];
 
-let tables: Table[] = [
+const defaultTables: Table[] = [
     { id: 'tbl-1', number: 1, name: 'Window Seat', capacity: 2, shape: 'rectangle', x: 50, y: 50, width: 96, height: 64, floorId: 'floor-1' },
     { id: 'tbl-2', number: 2, capacity: 4, shape: 'rectangle', x: 200, y: 50, width: 128, height: 64, floorId: 'floor-1' },
     { id: 'tbl-3', number: 3, name: 'Booth', capacity: 6, shape: 'rectangle', x: 50, y: 200, width: 160, height: 64, floorId: 'floor-1' },
@@ -15,6 +18,38 @@ let tables: Table[] = [
     { id: 'tbl-patio-2', number: 22, capacity: 2, shape: 'rectangle', x: 200, y: 80, width: 96, height: 64, floorId: 'floor-2' },
 ];
 
+function getFromStorage<T>(key: string, defaultValue: T): T {
+    if (typeof window === 'undefined') {
+        return defaultValue;
+    }
+    const stored = localStorage.getItem(key);
+    if (stored) {
+        try {
+            return JSON.parse(stored);
+        } catch (e) {
+            console.error(`Failed to parse ${key} from localStorage`, e);
+            return defaultValue;
+        }
+    }
+    return defaultValue;
+}
+
+let floors: Floor[] = getFromStorage(FLOORS_STORAGE_KEY, defaultFloors);
+let tables: Table[] = getFromStorage(TABLES_STORAGE_KEY, defaultTables);
+
+function saveFloors() {
+     if (typeof window !== 'undefined') {
+        localStorage.setItem(FLOORS_STORAGE_KEY, JSON.stringify(floors));
+    }
+}
+
+function saveTables() {
+     if (typeof window !== 'undefined') {
+        localStorage.setItem(TABLES_STORAGE_KEY, JSON.stringify(tables));
+    }
+}
+
+
 // --- Floor Management ---
 export function getFloors(): Floor[] {
     return [...floors];
@@ -22,10 +57,12 @@ export function getFloors(): Floor[] {
 
 export function addFloor(name: string) {
     floors.push({ id: `floor-${Date.now()}`, name });
+    saveFloors();
 }
 
 export function updateFloor(id: string, newName: string) {
     floors = floors.map(f => f.id === id ? { ...f, name: newName } : f);
+    saveFloors();
 }
 
 export function deleteFloor(id: string) {
@@ -35,7 +72,9 @@ export function deleteFloor(id: string) {
     }
     // Also delete associated tables
     tables = tables.filter(t => t.floorId !== id);
+    saveTables();
     floors = floors.filter(f => f.id !== id);
+    saveFloors();
 }
 
 
@@ -49,18 +88,22 @@ export function setTables(newTables: Table[], floorId: string) {
     // Remove old tables for the current floor and add the new ones
     const otherFloorTables = tables.filter(t => t.floorId !== floorId);
     tables = [...otherFloorTables, ...newTables];
+    saveTables();
 }
 
 export function addTable(table: Omit<Table, 'id'>): Table {
     const newTable = { ...table, id: `tbl-${Date.now()}`};
     tables.push(newTable);
+    saveTables();
     return newTable;
 }
 
 export function updateTable(updatedTable: Table) {
     tables = tables.map(t => t.id === updatedTable.id ? updatedTable : t);
+    saveTables();
 }
 
 export function deleteTable(id: string) {
     tables = tables.filter(t => t.id !== id);
+    saveTables();
 }

@@ -1,7 +1,9 @@
 import type { MenuItem } from './types';
 import { getModifierGroups } from './modifiers';
 
-let menuItems: MenuItem[] = [
+const STORAGE_KEY = 'vendetta-pos-menu-items';
+
+const defaultMenuItems: MenuItem[] = [
   {
     id: 'coffee-1',
     name: 'Espresso',
@@ -137,6 +139,25 @@ let menuItems: MenuItem[] = [
   },
 ];
 
+function getStoredMenuItems(): MenuItem[] {
+  if (typeof window === 'undefined') {
+    return defaultMenuItems;
+  }
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch (e) {
+      console.error("Failed to parse menu items from localStorage", e);
+      return defaultMenuItems;
+    }
+  }
+  return defaultMenuItems;
+}
+
+let menuItems: MenuItem[] = getStoredMenuItems();
+
+
 const hydrateMenuItemMods = (item: MenuItem): MenuItem => {
   const allModifierGroups = getModifierGroups();
   const availableMods = (item.modifierGroupIds || [])
@@ -148,11 +169,14 @@ const hydrateMenuItemMods = (item: MenuItem): MenuItem => {
 };
 
 
-// This function now returns a copy of the current menu items array
 export function getMenuItems(): MenuItem[] {
     return menuItems.map(hydrateMenuItemMods);
 }
 
 export function setMenuItems(newItems: MenuItem[]) {
-    menuItems = newItems;
+    // Strip derived 'availableMods' before saving
+    menuItems = newItems.map(({ availableMods, ...item }) => item);
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(menuItems));
+    }
 }
