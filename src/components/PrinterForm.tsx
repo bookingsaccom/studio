@@ -5,8 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { Printer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { sendTestPrint } from '@/lib/printing';
-import { pingPrinter } from '@/app/actions';
+import React from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -28,7 +27,9 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useState } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
+
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -37,7 +38,7 @@ const formSchema = z.object({
   ipAddress: z.string().optional(),
 }).refine(data => {
     if (data.connectionType === 'network') {
-        return z.string().ip({ version: 'v4', message: "Invalid IP address" }).safeParse(data.ipAddress).success;
+        return z.string().ip({ version: 'v4', message: "Invalid IP address" }).optional().or(z.literal('')).safeParse(data.ipAddress).success;
     }
     return true;
 }, {
@@ -56,14 +57,14 @@ interface PrinterFormProps {
 
 export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFormProps) {
   const { toast } = useToast();
-  const [isPinging, setIsPinging] = useState(false);
-  
+  const testPrintRef = React.useRef<HTMLDivElement>(null);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: printer?.name || '',
       type: printer?.type || 'kitchen',
-      connectionType: printer?.connectionType || 'network',
+      connectionType: printer?.connectionType || 'system',
       ipAddress: printer?.ipAddress || '',
     },
   });
@@ -78,38 +79,19 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
     };
     onSave(dataToSave);
   };
-
-  const handlePing = async () => {
-    const ipAddress = form.getValues('ipAddress');
-    if (!ipAddress) {
-        toast({ variant: 'destructive', title: 'IP Address Missing', description: 'Please enter an IP address to ping.' });
-        return;
-    }
-    setIsPinging(true);
-    toast({ title: 'Pinging...', description: `Pinging printer at ${ipAddress}` });
-    const result = await pingPrinter(ipAddress);
-    setIsPinging(false);
-    toast({
-        variant: result.success ? 'default' : 'destructive',
-        title: result.success ? 'Ping Successful' : 'Ping Failed',
-        description: result.message,
-    });
-  };
   
   const handleTestPrint = async () => {
     const isValid = await form.trigger();
     if (!isValid) return;
 
-    const currentValues = form.getValues();
-    const printerDataForTest: Printer = {
-        id: printer?.id || `printer-${Date.now()}`,
-        ...currentValues,
-    } as Printer;
-
-    if (printerDataForTest.connectionType === 'system' || printerDataForTest.connectionType === 'bluetooth') {
+    if (connectionType === 'system' || connectionType === 'bluetooth') {
         toast({ title: 'Opening Print Dialog', description: 'Please select your printer from the system dialog.' });
         
-        const getPrintContent = (printerInfo: Printer) => `
+        const getPrintContent = () => {
+          const currentValues = form.getValues();
+          const printerInfo = { ...currentValues, id: 'test', name: currentValues.name, type: currentValues.type, connectionType: currentValues.connectionType, ipAddress: currentValues.ipAddress } as Printer;
+          
+          return `
             <html>
                 <head><title>Test Print</title></head>
                 <body style="font-family: monospace; font-size: 12px; margin: 20px;">
@@ -123,6 +105,8 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                     <p>Sent at: ${new Date().toLocaleString()}</p>
                 </body>
             </html>`;
+        }
+
 
         const iframe = document.createElement('iframe');
         iframe.style.position = 'absolute';
@@ -134,35 +118,22 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
         const doc = iframe.contentWindow?.document;
         if (doc) {
             doc.open();
-            doc.write(getPrintContent(printerDataForTest));
+            doc.write(getPrintContent());
             doc.close();
             iframe.contentWindow?.focus();
             iframe.contentWindow?.print();
         }
 
-        // Clean up the iframe after a delay
         setTimeout(() => {
             document.body.removeChild(iframe);
         }, 1000);
 
     } else { // 'network'
         toast({
-            title: 'Sending Test Print...',
-            description: `Sending a test page to "${printerDataForTest.name}".`,
+            variant: 'destructive',
+            title: 'Feature Not Available',
+            description: "Direct network printing requires a bridge service which is not yet implemented.",
         });
-        try {
-            const result = await sendTestPrint(printerDataForTest);
-            toast({
-                title: 'Test Print Sent',
-                description: result,
-            });
-        } catch (error) {
-            toast({
-                variant: 'destructive',
-                title: 'Print Test Failed',
-                description: (error as Error).message,
-            });
-        }
     }
   };
 
@@ -226,9 +197,9 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="network">Network (IP)</SelectItem>
                           <SelectItem value="system">System</SelectItem>
                           <SelectItem value="bluetooth">Bluetooth</SelectItem>
+                          <SelectItem value="network">Network (IP)</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -237,6 +208,7 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                 />
 
                 {connectionType === 'network' && (
+                  <>
                     <FormField
                         control={form.control}
                         name="ipAddress"
@@ -250,22 +222,20 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                             </FormItem>
                         )}
                     />
+                    <Alert>
+                        <Terminal className="h-4 w-4" />
+                        <AlertTitle>Network Printing</AlertTitle>
+                        <AlertDescription>
+                            Direct network printing requires a local bridge service to connect the browser to your network printers. This feature is coming soon.
+                        </AlertDescription>
+                    </Alert>
+                  </>
                 )}
             </form>
             </Form>
         </div>
         <SheetFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4">
-             <div className="flex flex-col sm:flex-row gap-2">
-                 {connectionType === 'network' && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handlePing}
-                        disabled={isPinging}
-                    >
-                        {isPinging ? 'Pinging...' : 'Ping Printer'}
-                    </Button>
-                 )}
+            <div className="flex flex-col sm:flex-row gap-2">
                 <Button
                     type="button"
                     variant="outline"
