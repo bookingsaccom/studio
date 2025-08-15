@@ -4,9 +4,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { Printer, PrinterConnectionType } from '@/lib/types';
-import React from 'react';
+import React, { useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { sendTestPrint } from '@/lib/printing';
+import { useReactToPrint } from 'react-to-print';
+
 
 import { Button } from '@/components/ui/button';
 import {
@@ -53,8 +55,27 @@ interface PrinterFormProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
+const TestPrintComponent = React.forwardRef<HTMLDivElement, { printer: Printer }>(({ printer }, ref) => {
+    return (
+        <div ref={ref} className="p-4 font-mono text-xs">
+            <h2 className="text-center font-bold text-lg mb-2">Test Print</h2>
+            <p><strong>Printer:</strong> {printer.name}</p>
+            <p><strong>Type:</strong> {printer.type}</p>
+            <p><strong>Connection:</strong> {printer.connectionType}</p>
+            {printer.ipAddress && <p><strong>IP:</strong> {printer.ipAddress}</p>}
+            <hr className="my-2 border-dashed" />
+            <p>This is a test print from Vendetta POS.</p>
+            <p>Sent at: {new Date().toLocaleString()}</p>
+        </div>
+    );
+});
+TestPrintComponent.displayName = 'TestPrintComponent';
+
+
 export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFormProps) {
   const { toast } = useToast();
+  const testPrintRef = useRef<HTMLDivElement>(null);
+  
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -67,6 +88,10 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
 
   const connectionType = form.watch('connectionType');
 
+  const handlePrint = useReactToPrint({
+      content: () => testPrintRef.current,
+  });
+
   const onSubmit = (values: FormValues) => {
     const dataToSave = {
         id: printer?.id,
@@ -77,34 +102,33 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
   };
   
   const handleTestPrint = async () => {
-    // We need to get the latest data from the form, not just the initial `printer` prop
     const currentValues = form.getValues();
     const printerDataForTest: Printer = {
-        id: printer?.id || '',
-        name: currentValues.name,
-        type: currentValues.type,
-        connectionType: currentValues.connectionType as PrinterConnectionType,
-        ipAddress: currentValues.ipAddress,
-    }
+        id: printer?.id || `printer-${Date.now()}`,
+        ...currentValues,
+    } as Printer;
 
-    if (printerDataForTest) {
-      toast({
-        title: 'Sending Test Print...',
-        description: `Sending a test page to "${printerDataForTest.name}".`,
-      });
-      try {
-        const result = await sendTestPrint(printerDataForTest);
+    if (printerDataForTest.connectionType === 'system' || printerDataForTest.connectionType === 'bluetooth') {
+        toast({ title: 'Opening Print Dialog', description: 'Please select your printer from the system dialog.' });
+        handlePrint();
+    } else { // 'network' or 'opos'
         toast({
-            title: 'Test Print Sent',
-            description: result,
+            title: 'Sending Test Print...',
+            description: `Sending a test page to "${printerDataForTest.name}".`,
         });
-      } catch (error) {
-        toast({
-            variant: 'destructive',
-            title: 'Print Test Failed',
-            description: (error as Error).message,
-        });
-      }
+        try {
+            const result = await sendTestPrint(printerDataForTest);
+            toast({
+                title: 'Test Print Sent',
+                description: result,
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Print Test Failed',
+                description: (error as Error).message,
+            });
+        }
     }
   };
 
@@ -169,9 +193,9 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="network">Network (IP)</SelectItem>
-                          <SelectItem value="bluetooth">Bluetooth</SelectItem>
-                          <SelectItem value="system">System</SelectItem>
                           <SelectItem value="opos">OPOS</SelectItem>
+                          <SelectItem value="system">System</SelectItem>
+                          <SelectItem value="bluetooth">Bluetooth</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -196,6 +220,9 @@ export default function PrinterForm({ printer, onSave, onOpenChange }: PrinterFo
                 )}
             </form>
             </Form>
+        </div>
+        <div style={{ display: 'none' }}>
+           <TestPrintComponent ref={testPrintRef} printer={{id: '', ...form.getValues()}} />
         </div>
         <SheetFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4">
             <Button
