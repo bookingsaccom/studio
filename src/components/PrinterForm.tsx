@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { Printer } from '@/lib/types';
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { sendTestPrint } from '@/lib/printing';
 import { useReactToPrint } from 'react-to-print';
